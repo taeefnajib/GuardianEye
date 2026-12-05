@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+*.egg-info/
+
+# Data, footage and derived artefacts — never commit datasets or videos
+data/raw/
+data/processed/
+data/demo/
+*.avi
+*.mp4
+*.webm
+*.mov
+
+# Model weights and local state
+artifacts/checkpoints/
+artifacts/*.sqlite3
+artifacts/*.sqlite3-*
+*.pt
+*.pth
+*.onnx
+*.engine
+*.joblib
+yolo*.pt
+runs/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

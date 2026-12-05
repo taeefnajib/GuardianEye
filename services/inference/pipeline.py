@@ -1,0 +1,160 @@
+"""End-to-end per-frame analysis: pose -> features -> branch scores -> fusion -> events.
+
+``ModelBundle`` holds the heavy models (loaded once per process). Each video
+analysis gets its own ``VideoAnalyzer`` holding per-video temporal state, so
+concurrent sessions never share pose windows, clip buffers or event state.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from dataclasses import dataclass, field
+
+from .config import GuardianEyeConfig, resolve_device, resolve_path
+from .events import EventState, TemporalEventEngine, Transition
+from .features import PoseWindow, frame_features
+from .fusion import FusionResult, ScoreFusion
+from .pose import COCO_SKELETON, PoseFrame, PoseModelError, YoloPoseAdapter
+from .pose_branch import PoseScore, PoseScorer, build_pose_scorer
+from .video_branch import TemporalVideoClassifier, VideoClassifierUnavailable, VideoScore
+from .video_io import SampledFrame
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class ComponentStatus:
+    name: str
+    available: bool
+    detail: str
+    version: str | None = None
+
+
+@dataclass
+class FrameAnalysis:
+    media_timestamp: float
+    frame_index: int
+    pose: PoseFrame
+    pose_score: PoseScore | None
+    video_score: VideoScore | None
+    fusion: FusionResult
+    event_state: EventState
+    transitions: list[Transition]
+    alert: bool
+    onset_timestamp: float | None
+    peak_score: float | None
+    processing_ms: float
+    extra: dict = field(default_factory=dict)
+
+
+class ModelBundle:
+    """Process-wide models. Inference is serialised with a lock (one GPU)."""
+
+    def __init__(self, config: GuardianEyeConfig) -> None:
+        self.config = config
+        self.lock = threading.Lock()
+        self.pose_adapter: YoloPoseAdapter | None = None
+        self.pose_status = ComponentStatus("pose", False, "Not loaded")
+        self.video_status = ComponentStatus("video_classifier", False, "Not loaded")
+        self.pose_scorer: PoseScorer = build_pose_scorer(None)
+        self._video_checkpoint = resolve_path(config.video_classifier.checkpoint)
+        self.video_device = resolve_device(config.video_classifier.device)
+
+    def load(self) -> None:
+        cfg = self.config
+        adapter = YoloPoseAdapter(cfg.pose)
+        try:
+            adapter.load()
+            self.pose_adapter = adapter
+            self.pose_status = ComponentStatus("pose", True, f"{adapter.model_name} on {adapter.device}", adapter.model_name)
+        except PoseModelError as exc:
+            log.error("Pose model unavailable: %s", exc)
+            self.pose_status = ComponentStatus("pose", False, str(exc))
+
+        classifier_path = resolve_path(cfg.pose.classifier_path) if cfg.pose.classifier_path else None
+        self.pose_scorer = build_pose_scorer(classifier_path)
+
+        try:
+            probe = self.new_video_classifier()
+            self.video_status = ComponentStatus(
+                "video_classifier", True, f"CNN-LSTM on {self.video_device}", probe.version
+            )
+        except VideoClassifierUnavailable as exc:
+            self.video_status = ComponentStatus("video_classifier", False, str(exc))
+        except Exception as exc:  # noqa: BLE001 - corrupt checkpoint etc.
+            log.exception("Video classifier failed to load")
+            self.video_status = ComponentStatus("video_classifier", False, f"Failed to load: {exc}")
+
+    def new_video_classifier(self) -> TemporalVideoClassifier:
+        clf = TemporalVideoClassifier(
+            self._video_checkpoint, self.video_device, self.config.video_classifier.stride_frames
+        )
+        if abs(clf.sample_fps - self.config.sampling.target_fps) > 1e-6:
+            log.warning(
+                "Video classifier trained at %.2f fps but sampling at %.2f fps",
+                clf.sample_fps, self.config.sampling.target_fps,
+            )
+        return clf
+
+    @property
+    def pose_kind(self) -> str:
+        return self.pose_scorer.kind
+
+
+class VideoAnalyzer:
+    """Per-video temporal state wrapped around the shared models."""
+
+    def __init__(self, models: ModelBundle) -> None:
+        cfg = models.config
+        self.models = models
+        self.window = PoseWindow(cfg.pose.window_seconds)
+        self.fusion = ScoreFusion(
+            cfg.fusion.pose_weight,
+            cfg.fusion.video_weight,
+            resolve_path(cfg.fusion.meta_model_path) if cfg.fusion.meta_model_path else None,
+        )
+        self.engine = TemporalEventEngine(cfg.events)
+        self.video_clf: TemporalVideoClassifier | None = None
+        if models.video_status.available:
+            try:
+                self.video_clf = models.new_video_classifier()
+            except Exception:  # noqa: BLE001
+                log.exception("Could not instantiate video classifier for analyzer")
+
+    def analyse_frame(self, frame: SampledFrame) -> FrameAnalysis:
+        models = self.models
+        if models.pose_adapter is None:
+            raise PoseModelError(models.pose_status.detail)
+        start = time.perf_counter()
+        with models.lock:
+            pose = models.pose_adapter.infer(frame.image, frame.media_timestamp)
+            video_score = self.video_clf.push(frame.image, frame.media_timestamp) if self.video_clf else None
+
+        self.window.push(frame_features(pose))
+        feats = self.window.features()
+        pose_score = models.pose_scorer.score(feats) if feats is not None else None
+
+        fusion = self.fusion.fuse(
+            pose_score.score if pose_score else None,
+            video_score.score if video_score else None,
+        )
+        decision = self.engine.update(fusion.hybrid_score, frame.media_timestamp)
+        return FrameAnalysis(
+            media_timestamp=frame.media_timestamp,
+            frame_index=frame.index,
+            pose=pose,
+            pose_score=pose_score,
+            video_score=video_score,
+            fusion=fusion,
+            event_state=decision.state,
+            transitions=decision.transitions,
+            alert=decision.alert,
+            onset_timestamp=decision.onset_timestamp,
+            peak_score=decision.peak_score,
+            processing_ms=(time.perf_counter() - start) * 1000,
+        )
+
+
+SKELETON_EDGES = COCO_SKELETON

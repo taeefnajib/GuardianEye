@@ -1,0 +1,66 @@
+# GuardianEye runtime configuration.
+#
+# None of these thresholds are clinically validated. They are starting values
+# for a demo prototype and should be tuned against a held-out validation split
+# (see docs/model-evaluation.md). Override the path with GUARDIANEYE_CONFIG.
+
+paths:
+  video_catalogue: data/manifests/videos.csv
+  video_root: data
+  database: artifacts/guardianeye.sqlite3
+
+sampling:
+  # Frames per second analysed from the source video (not the playback fps).
+  target_fps: 8.0
+  # The worker never analyses further ahead of the reported playback position
+  # than this many seconds, so alerts cannot fire long before the event.
+  max_lookahead_seconds: 3.0
+
+pose:
+  checkpoint: artifacts/checkpoints/yolo11n-pose.pt
+  # Ultralytics model name used to fetch the checkpoint if the file is missing.
+  fallback_model_name: yolo11n-pose.pt
+  image_size: 640
+  person_confidence_threshold: 0.35
+  keypoint_confidence_threshold: 0.35
+  device: auto            # auto | cpu | cuda:0
+  use_tracking: true
+  # Seconds of pose history used by the pose branch.
+  window_seconds: 1.5
+  # Optional learned pose classifier (scikit-learn, trained by
+  # ml/training/train_pose_classifier.py). Falls back to the heuristic scorer.
+  classifier_path: artifacts/checkpoints/pose_classifier.joblib
+
+video_classifier:
+  checkpoint: artifacts/checkpoints/video_cnn_lstm.pt
+  # Frames per clip and seconds covered by a clip. Must match training.
+  clip_length: 16
+  clip_seconds: 2.0
+  image_size: 112
+  # Run the classifier every N sampled frames (sliding window stride).
+  stride_frames: 4
+  device: auto
+
+fusion:
+  # Weighted fusion of calibrated branch scores. Weights are renormalised over
+  # the branches that are actually available, and the UI reports which
+  # branches contributed.
+  pose_weight: 0.45
+  video_weight: 0.55
+  # Optional validation-trained logistic meta-classifier (overrides weights).
+  meta_model_path: artifacts/checkpoints/fusion_meta.json
+
+events:
+  possible_threshold: 0.45
+  candidate_threshold: 0.6
+  # Seconds the hybrid score must stay above candidate_threshold before an
+  # incident is raised.
+  persistence_seconds: 0.6
+  # Seconds below possible_threshold before a possible event resets to IDLE.
+  release_seconds: 0.75
+  # Seconds after an alert during which no new incident is raised.
+  cooldown_seconds: 8.0
+
+notifications:
+  # not_configured | simulated. Real SMS is intentionally not implemented.
+  mode: simulated

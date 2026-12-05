@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* GuardianEye palette: navy/charcoal base, teal primary, amber review, red alert, green healthy. */
+@theme {
+  --color-ink-950: #070b14;
+  --color-ink-900: #0b1220;
+  --color-ink-850: #0f1828;
+  --color-ink-800: #142034;
+  --color-ink-700: #1e2c44;
+  --color-ink-600: #2b3b57;
+  --color-ink-400: #6b7a94;
+  --color-ink-300: #93a1b8;
+  --color-ink-200: #c3cddc;
+  --color-ink-100: #e6ebf3;
+
+  --color-signal: #2dd4bf;
+  --color-signal-strong: #14b8a6;
+  --color-signal-dim: #115e59;
+  --color-review: #f5b041;
+  --color-review-dim: #5c4313;
+  --color-alert: #ef5350;
+  --color-alert-dim: #5b1d1f;
+  --color-healthy: #4ade80;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink-950);
+  color: var(--color-ink-100);
+}
+
+.panel {
+  background: color-mix(in srgb, var(--color-ink-900) 92%, transparent);
+  border: 1px solid var(--color-ink-700);
+  border-radius: 0.75rem;
+}
+
+.panel-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-300);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keyboard focus that stays visible on the dark background. */
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
