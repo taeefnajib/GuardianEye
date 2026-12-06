@@ -5,7 +5,9 @@ samples frames at the configured rate - exactly as the live pipeline does -
 and stores:
 
 * per-frame pose features (``FrameFeatures`` fields) and pose overlay data
-* the frame resized for the video classifier (uint8, RGB, image_size^2)
+* the frame resized for the video classifier (uint8, RGB, image_size^2), both
+  whole-frame (``frames``) and person-centred (``crop_frames``, produced by the
+  same ``CropTracker`` the live pipeline uses)
 * media timestamps and per-frame ground-truth labels (1 = annotated fall)
 
 Training, fusion fitting and evaluation all read this cache, so offline
@@ -30,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from services.inference.config import get_config, resolve_path  # noqa: E402
 from services.inference.features import frame_features  # noqa: E402
 from services.inference.pose import YoloPoseAdapter  # noqa: E402
-from services.inference.video_branch import preprocess_frame  # noqa: E402
+from services.inference.video_branch import DEFAULT_CROP, CropTracker, preprocess_frame  # noqa: E402
 from services.inference.video_io import iter_sampled_frames  # noqa: E402
 from ml.datasets.cache import CACHE_DIR, FF_FIELDS  # noqa: E402
 
@@ -51,11 +53,14 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--dataset", default=None, help="Only videos of this dataset_name")
     args = parser.parse_args()
 
     cfg = get_config()
     manifest = pd.read_csv(resolve_path(cfg.paths.video_catalogue), dtype=str, keep_default_na=False)
     manifest = manifest[manifest["processed_path"] != ""]
+    if args.dataset:
+        manifest = manifest[manifest["dataset_name"] == args.dataset]
     if args.limit:
         manifest = manifest.head(args.limit)
 
@@ -72,7 +77,8 @@ def main() -> int:
             continue
         path = resolve_path(Path(cfg.paths.video_root) / row["processed_path"])
         adapter.reset()
-        ts, observed, feats, frames, bboxes, kps, kp_conf = [], [], [], [], [], [], []
+        cropper = CropTracker(**DEFAULT_CROP)
+        ts, observed, feats, frames, crops, bboxes, kps, kp_conf = [], [], [], [], [], [], [], []
         t0 = time.perf_counter()
         for frame in iter_sampled_frames(path, fps):
             pose = adapter.infer(frame.image, frame.media_timestamp)
@@ -81,6 +87,8 @@ def main() -> int:
             observed.append(ff.observed)
             feats.append([getattr(ff, f) for f in FF_FIELDS])
             frames.append((preprocess_frame(frame.image, size) * 255).round().astype(np.uint8))
+            crop = cropper.crop(frame.image, pose.person.bbox if pose.person is not None else None)
+            crops.append((preprocess_frame(crop, size) * 255).round().astype(np.uint8))
             if pose.person is not None:
                 bboxes.append(pose.person.bbox)
                 kps.append(pose.person.keypoints)
@@ -99,6 +107,7 @@ def main() -> int:
             features=np.asarray(feats, dtype=np.float32),
             feature_names=np.asarray(FF_FIELDS),
             frames=np.stack(frames) if frames else np.zeros((0, size, size, 3), np.uint8),
+            crop_frames=np.stack(crops) if crops else np.zeros((0, size, size, 3), np.uint8),
             bboxes=np.asarray(bboxes, dtype=np.float32),
             keypoints=np.asarray(kps, dtype=np.float32),
             keypoint_confidence=np.asarray(kp_conf, dtype=np.float32),

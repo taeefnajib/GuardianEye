@@ -16,6 +16,7 @@ from services.inference.config import EventConfig
 from services.inference.events import TemporalEventEngine
 from services.inference.features import PoseWindow
 from services.inference.fusion import ScoreFusion
+from services.inference.pose import PersonPose, PoseFrame
 from services.inference.pose_branch import PoseScorer
 from services.inference.video_branch import TemporalVideoClassifier
 
@@ -32,19 +33,34 @@ class ReplayResult:
     duration: float = 0.0
 
 
+def cached_pose_frames(cache: dict) -> list[PoseFrame]:
+    """Rebuild the adapter's PoseFrame objects from the cache."""
+    w, h = int(cache["frame_width"]), int(cache["frame_height"])
+    out = []
+    for t, box, kp, conf in zip(cache["timestamps"], cache["bboxes"], cache["keypoints"],
+                                cache["keypoint_confidence"]):
+        person = None
+        if np.all(np.isfinite(box)):
+            person = PersonPose(tuple(float(b) for b in box), 1.0, kp.astype(float), conf.astype(float))
+        out.append(PoseFrame(float(t), w, h, person, int(person is not None)))
+    return out
+
+
 def branch_scores(
     video_id: str, pose_scorer: PoseScorer, video_clf: TemporalVideoClassifier | None, window_seconds: float
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float]:
     cache = load_cache(video_id)
     window = PoseWindow(window_seconds)
+    pose_scorer.reset()
     if video_clf is not None:
         video_clf.reset()
     pose, video = [], []
-    frames = cache["frames"]
+    frames = cache["crop_frames"] if video_clf is not None and video_clf.input_mode == "person_crop" else cache["frames"]
+    poses = cached_pose_frames(cache)
     for i, ff in enumerate(cached_frame_features(cache)):
         window.push(ff)
-        feats = window.features()
-        pose.append(pose_scorer.score(feats).score if feats is not None else np.nan)
+        ps = pose_scorer.update(poses[i], window.features())
+        pose.append(ps.score if ps is not None else np.nan)
         if video_clf is not None:
             vs = video_clf.push_preprocessed(frames[i].astype(np.float32) / 255.0, ff.media_timestamp)
             video.append(vs.score if vs is not None else np.nan)

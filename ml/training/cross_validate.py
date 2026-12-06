@@ -44,11 +44,12 @@ from ml.evaluation.evaluate import event_metrics
 from ml.evaluation.replay import branch_scores, fuse_and_detect
 from ml.models.calibrated import SigmoidCalibrated, logit
 from ml.training.train_pose_classifier import window_dataset
+from ml.training.train_skeleton import save_skeleton_checkpoint, train_skeleton
 from ml.training.train_video_classifier import fit_temperature, save_checkpoint, train_model
 from services.inference.config import DEFAULT_CONFIG_PATH, get_config, resolve_device, resolve_path
 from services.inference.features import WINDOW_FEATURE_NAMES
 from services.inference.fusion import ScoreFusion
-from services.inference.pose_branch import LearnedPoseScorer
+from services.inference.pose_branch import LearnedPoseScorer, SequenceModel, SequencePoseScorer
 from services.inference.video_branch import TemporalVideoClassifier
 
 CV_DIR = resolve_path("artifacts/checkpoints/cv")
@@ -105,12 +106,19 @@ def main() -> int:
     parser.add_argument("--epochs", type=int, default=6)
     parser.add_argument("--hard-negative-weight", type=float, default=2.0)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--pose-model", choices=["sequence", "hgb"], default="sequence",
+                        help="sequence = skeleton GRU; hgb = gradient boosting on window features")
+    parser.add_argument("--video-input", choices=["person_crop", "full"], default="person_crop")
+    parser.add_argument("--skeleton-epochs", type=int, default=30)
     parser.add_argument("--no-write", action="store_true", help="Do not update runtime checkpoints/config")
     args = parser.parse_args()
 
     cfg = get_config()
     device = resolve_device(cfg.video_classifier.device)
     manifest = pd.read_csv(resolve_path(cfg.paths.video_catalogue), dtype=str, keep_default_na=False)
+    # Development data = CAUCAFall train+validation subjects. Test subjects and
+    # external datasets (split "external") never enter this script.
+    manifest = manifest[manifest["split"].isin(["train", "validation", "test"])].copy()
     folds = make_folds(manifest, args.folds, args.seed)
     print("folds:", folds)
     CV_DIR.mkdir(parents=True, exist_ok=True)
@@ -123,19 +131,28 @@ def main() -> int:
                                  "video_id"].tolist()
         print(f"\n== fold {k}: held-out {held} ({len(held_ids)} videos), train {len(train_ids)} videos")
 
-        x, y, _ = window_dataset(train_ids, cfg.pose.window_seconds)
-        pose_path = CV_DIR / f"pose_fold{k}.joblib"
-        joblib.dump({"model": pose_model(args.seed).fit(x, y), "feature_names": list(WINDOW_FEATURE_NAMES),
-                     "version": f"cv-fold{k}"}, pose_path)
+        if args.pose_model == "hgb":
+            x, y, _ = window_dataset(train_ids, cfg.pose.window_seconds)
+            pose_path = CV_DIR / f"pose_fold{k}.joblib"
+            joblib.dump({"model": pose_model(args.seed).fit(x, y), "feature_names": list(WINDOW_FEATURE_NAMES),
+                         "version": f"cv-fold{k}"}, pose_path)
+            scorer = LearnedPoseScorer(pose_path)
+        else:
+            pose_path = CV_DIR / f"skeleton_fold{k}.pt"
+            sk_state = train_skeleton(train_ids, epochs=args.skeleton_epochs,
+                                      hard_negative_weight=args.hard_negative_weight, device=device,
+                                      seed=args.seed, log_prefix=f"[fold {k}] ")
+            save_skeleton_checkpoint(pose_path, sk_state, 1.0, f"cv-fold{k}")
+            scorer = SequencePoseScorer(SequenceModel(pose_path, device))
 
         state, model_config, _ = train_model(
             train_ids, None, epochs=args.epochs, select_best_epoch=False,
-            hard_negative_weight=args.hard_negative_weight, seed=args.seed, log_prefix=f"[fold {k}] ",
+            hard_negative_weight=args.hard_negative_weight, input_mode=args.video_input,
+            seed=args.seed, log_prefix=f"[fold {k}] ",
         )
         video_path = CV_DIR / f"video_fold{k}.pt"
-        save_checkpoint(video_path, state, model_config, 1.0, f"cv-fold{k}")
+        save_checkpoint(video_path, state, model_config, 1.0, f"cv-fold{k}", args.video_input)
 
-        scorer = LearnedPoseScorer(pose_path)
         clf = TemporalVideoClassifier(video_path, device, cfg.video_classifier.stride_frames)
         for vid in held_ids:
             ts, labels, pose, video, duration = branch_scores(vid, scorer, clf, cfg.pose.window_seconds)
@@ -146,8 +163,11 @@ def main() -> int:
     pose_raw = np.concatenate([o["pose_raw"] for o in oof.values()])
     video_raw = np.concatenate([o["video_raw"] for o in oof.values()])
     okp = ~np.isnan(pose_raw)
-    platt = LogisticRegression(C=1e6).fit(logit(pose_raw[okp]).reshape(-1, 1), labels[okp])
-    pose_a, pose_b = float(platt.coef_[0, 0]), float(platt.intercept_[0])
+    if args.pose_model == "hgb":
+        platt = LogisticRegression(C=1e6).fit(logit(pose_raw[okp]).reshape(-1, 1), labels[okp])
+        pose_a, pose_b = float(platt.coef_[0, 0]), float(platt.intercept_[0])
+    else:  # temperature scaling (stored in the GRU checkpoint): a = 1/T, b = 0
+        pose_a, pose_b = 1.0 / fit_temperature(logit(pose_raw[okp]), labels[okp]), 0.0
     okv = ~np.isnan(video_raw)
     temperature = fit_temperature(logit(video_raw[okv]), labels[okv])
     print(f"\npose calibration a={pose_a:.3f} b={pose_b:.3f}; video temperature {temperature:.3f}")
@@ -208,6 +228,8 @@ def main() -> int:
     }
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "pose_model": args.pose_model,
+        "video_input": args.video_input,
         "protocol": f"{args.folds}-fold subject-wise CV over non-test subjects; fixed {args.epochs} epochs; "
                     f"hard-negative weight {args.hard_negative_weight}; calibration, fusion and thresholds "
                     "fitted on pooled out-of-fold scores",
@@ -221,7 +243,9 @@ def main() -> int:
         "deployed": deployed,
         "args": vars(args),
     }
-    out = resolve_path("artifacts/metrics/cross_validation.json")
+    tag = "" if (args.pose_model, args.video_input) == ("sequence", "person_crop") else \
+        f"_{args.pose_model}_{args.video_input}"
+    out = resolve_path(f"artifacts/metrics/cross_validation{tag}.json")
     out.write_text(json.dumps(report, indent=2, default=float))
     print(f"wrote {out}")
     if args.no_write:
@@ -230,17 +254,25 @@ def main() -> int:
     # ---- 4. final models on all non-test subjects -------------------------------
     all_ids = manifest.loc[manifest["split"] != "test", "video_id"].tolist()
     print(f"\n== final models on {len(all_ids)} videos")
-    x, y, _ = window_dataset(all_ids, cfg.pose.window_seconds)
     stamp = f"{datetime.now(timezone.utc):%Y%m%d%H%M}"
-    final_pose = SigmoidCalibrated(pose_model(args.seed).fit(x, y), pose_a, pose_b)
-    joblib.dump({"model": final_pose, "feature_names": list(WINDOW_FEATURE_NAMES),
-                 "version": f"pose_hgb-cv-{stamp}"}, resolve_path(cfg.pose.classifier_path))
+    seq_path = resolve_path(cfg.pose.sequence_model_path)
+    if args.pose_model == "hgb":
+        x, y, _ = window_dataset(all_ids, cfg.pose.window_seconds)
+        final_pose = SigmoidCalibrated(pose_model(args.seed).fit(x, y), pose_a, pose_b)
+        joblib.dump({"model": final_pose, "feature_names": list(WINDOW_FEATURE_NAMES),
+                     "version": f"pose_hgb-cv-{stamp}"}, resolve_path(cfg.pose.classifier_path))
+        seq_path.unlink(missing_ok=True)   # the runtime prefers the sequence model if present
+    else:
+        sk_state = train_skeleton(all_ids, epochs=args.skeleton_epochs, hard_negative_weight=args.hard_negative_weight,
+                                  device=device, seed=args.seed, log_prefix="[final] ")
+        save_skeleton_checkpoint(seq_path, sk_state, 1.0 / pose_a, f"skeleton_gru-cv-{stamp}")
     state, model_config, history = train_model(
         all_ids, None, epochs=args.epochs, select_best_epoch=False,
-        hard_negative_weight=args.hard_negative_weight, seed=args.seed, log_prefix="[final] ",
+        hard_negative_weight=args.hard_negative_weight, input_mode=args.video_input,
+        seed=args.seed, log_prefix="[final] ",
     )
     save_checkpoint(resolve_path(cfg.video_classifier.checkpoint), state, model_config, temperature,
-                    f"cnn_lstm-cv-hn{args.hard_negative_weight:g}-{stamp}")
+                    f"cnn_lstm-{args.video_input}-cv-{stamp}", args.video_input)
 
     meta_path = resolve_path(cfg.fusion.meta_model_path)
     if deployed in metas:

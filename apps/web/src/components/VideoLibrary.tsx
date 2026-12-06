@@ -74,7 +74,7 @@ export function VideoLibrary({ videos, selectedId, onSelect, loading, error }: P
                     <div className="mt-0.5 truncate text-xs text-ink-400">{v.dataset_name}</div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <LabelBadge label={v.activity_label} />
-                      <span className="text-[10px] uppercase tracking-wide text-ink-400">{v.split} split</span>
+                      <span className="text-[10px] uppercase tracking-wide text-ink-400">{splitLabel(v.split)}</span>
                       {!v.available && <span className="text-[10px] text-alert">{v.availability_detail}</span>}
                     </div>
                   </div>
@@ -86,4 +86,9 @@ export function VideoLibrary({ videos, selectedId, onSelect, loading, error }: P
       </div>
     </section>
   );
+}
+
+function splitLabel(split: string): string {
+  // "external" = a different dataset never used in training (cross-dataset test).
+  return split === "external" ? "external test" : `${split} split`;
 }

@@ -50,13 +50,17 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 .venv/Scripts/python scripts/build_manifest.py
 .venv/Scripts/python scripts/create_splits.py --val-subjects 2 --test-subjects 2
 .venv/Scripts/python scripts/prepare_demo_videos.py
+# External test set: URFD camera 0 (CC BY-NC-SA 4.0, non-commercial), run after the CAUCAFall steps
+.venv/Scripts/python scripts/fetch_urfd.py --out data/raw/urfd
+.venv/Scripts/python scripts/build_urfd_manifest.py
 .venv/Scripts/python scripts/inspect_videos.py --sheets
 
-# 3. Models: pose feature cache → subject-wise CV (pose classifier, CNN-LSTM,
-#    calibration, fusion, thresholds) → final models → held-out test evaluation
+# 3. Models: pose + crop cache → subject-wise CV (skeleton GRU, person-crop CNN-LSTM,
+#    calibration, fusion, thresholds) → final models → held-out and external evaluation
 .venv/Scripts/python scripts/extract_features.py
 .venv/Scripts/python -m ml.training.cross_validate --epochs 6 --hard-negative-weight 2
 .venv/Scripts/python -m ml.evaluation.evaluate --split test
+.venv/Scripts/python -m ml.evaluation.evaluate --split external
 
 # 4. Run
 .venv/Scripts/python -m uvicorn services.api.main:app --port 8000

@@ -23,7 +23,7 @@ from ml.evaluation.evaluate import event_metrics
 from ml.evaluation.replay import branch_scores, fuse_and_detect
 from services.inference.config import DEFAULT_CONFIG_PATH, get_config, resolve_device, resolve_path
 from services.inference.fusion import ScoreFusion
-from services.inference.pose_branch import build_pose_scorer
+from services.inference.pose_branch import PoseScorerFactory
 from services.inference.video_branch import TemporalVideoClassifier
 
 CANDIDATE = [0.4, 0.5, 0.6, 0.7]
@@ -39,7 +39,12 @@ def main() -> int:
     cfg = get_config()
     manifest = pd.read_csv(resolve_path(cfg.paths.video_catalogue), dtype=str, keep_default_na=False)
     ids = pd.read_csv(resolve_path("data/splits/validation.csv"))["video_id"].tolist()
-    scorer = build_pose_scorer(resolve_path(cfg.pose.classifier_path) if cfg.pose.classifier_path else None)
+    factory = PoseScorerFactory(
+        resolve_path(cfg.pose.sequence_model_path) if cfg.pose.sequence_model_path else None,
+        resolve_path(cfg.pose.classifier_path) if cfg.pose.classifier_path else None,
+        resolve_device(cfg.pose.device),
+    )
+    scorer = factory.create()
     clf = TemporalVideoClassifier(resolve_path(cfg.video_classifier.checkpoint),
                                   resolve_device(cfg.video_classifier.device), cfg.video_classifier.stride_frames)
     cached = {vid: branch_scores(vid, scorer, clf, cfg.pose.window_seconds) for vid in ids}

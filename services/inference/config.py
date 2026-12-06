@@ -46,6 +46,8 @@ class PoseConfig(BaseModel):
     device: str = "auto"
     use_tracking: bool = True
     window_seconds: float = Field(1.5, gt=0)
+    # Skeleton-sequence GRU (preferred) and window-feature classifier (fallback).
+    sequence_model_path: str | None = "artifacts/checkpoints/pose_skeleton_gru.pt"
     classifier_path: str | None = None
 
 

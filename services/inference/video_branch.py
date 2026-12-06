@@ -4,6 +4,12 @@ The classifier consumes the most recent ``clip_length`` sampled frames
 (spanning ``clip_seconds`` at the configured sampling rate) and returns a
 calibrated score with the time window it represents. If no trained checkpoint
 exists the branch reports itself unavailable; it never fabricates scores.
+
+Input modes (recorded in the checkpoint, so inference always matches training):
+
+* ``full`` - the whole frame resized to ``image_size``.
+* ``person_crop`` - a square crop around the tracked person (``CropTracker``),
+  so the body is seen at much higher resolution than in a whole-room view.
 """
 
 from __future__ import annotations
@@ -18,6 +24,8 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
+DEFAULT_CROP = {"scale": 1.6, "min_fraction": 0.35, "smoothing": 0.5}
+
 
 def preprocess_frame(image_bgr: np.ndarray, size: int) -> np.ndarray:
     """BGR uint8 frame -> RGB float32 (size, size, 3) in [0,1].
@@ -26,6 +34,48 @@ def preprocess_frame(image_bgr: np.ndarray, size: int) -> np.ndarray:
     """
     resized = cv2.resize(image_bgr, (size, size), interpolation=cv2.INTER_AREA)
     return cv2.cvtColor(resized, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+
+
+class CropTracker:
+    """Temporally smoothed square crop around the tracked person.
+
+    * square side = max(box w, box h) * scale, at least min_fraction of the
+      shorter image side; centred on the box centre;
+    * exponential smoothing of centre and side (``smoothing`` = weight of the
+      previous crop) avoids jitter;
+    * when the person is not detected the previous crop is kept; before any
+      detection the full frame is used.
+    """
+
+    def __init__(self, scale: float, min_fraction: float, smoothing: float) -> None:
+        self.scale = scale
+        self.min_fraction = min_fraction
+        self.smoothing = smoothing
+        self._state: np.ndarray | None = None   # cx, cy, side (pixels)
+
+    def reset(self) -> None:
+        self._state = None
+
+    def crop(self, image: np.ndarray, bbox_norm: tuple[float, float, float, float] | None) -> np.ndarray:
+        h, w = image.shape[:2]
+        if bbox_norm is not None and np.all(np.isfinite(bbox_norm)):
+            x1, y1, x2, y2 = bbox_norm[0] * w, bbox_norm[1] * h, bbox_norm[2] * w, bbox_norm[3] * h
+            side = max(x2 - x1, y2 - y1) * self.scale
+            side = max(side, self.min_fraction * min(h, w))
+            target = np.array([(x1 + x2) / 2, (y1 + y2) / 2, side])
+            self._state = target if self._state is None else (
+                self.smoothing * self._state + (1 - self.smoothing) * target)
+        if self._state is None:
+            return image
+        cx, cy, side = self._state
+        half = side / 2
+        x0, y0 = int(round(cx - half)), int(round(cy - half))
+        x1i, y1i = int(round(cx + half)), int(round(cy + half))
+        pad = max(0, -x0, -y0, x1i - w, y1i - h)
+        if pad:
+            image = cv2.copyMakeBorder(image, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
+            x0, y0, x1i, y1i = x0 + pad, y0 + pad, x1i + pad, y1i + pad
+        return image[y0:y1i, x0:x1i]
 
 
 @dataclass
@@ -60,6 +110,9 @@ class TemporalVideoClassifier:
         self.sample_fps: float = float(bundle["sample_fps"])
         self.temperature: float = float(bundle.get("temperature", 1.0))
         self.version: str = bundle.get("version", checkpoint.name)
+        self.input_mode: str = bundle.get("input_mode", "full")
+        crop = {**DEFAULT_CROP, **bundle.get("crop", {})}
+        self.crop_tracker = CropTracker(**crop) if self.input_mode == "person_crop" else None
         self.stride_frames = stride_frames
         self._torch = torch
         self._mean = torch.tensor(IMAGENET_MEAN, device=device).view(1, 1, 3, 1, 1)
@@ -72,13 +125,21 @@ class TemporalVideoClassifier:
         self._frames.clear()
         self._since_last = 0
         self._last = None
+        if self.crop_tracker is not None:
+            self.crop_tracker.reset()
 
-    def push(self, image_bgr: np.ndarray, media_timestamp: float) -> VideoScore | None:
+    def prepare(self, image_bgr: np.ndarray, bbox_norm=None) -> np.ndarray:
+        """Frame -> model input (cropped if person_crop) as float32 RGB."""
+        if self.crop_tracker is not None:
+            image_bgr = self.crop_tracker.crop(image_bgr, bbox_norm)
+        return preprocess_frame(image_bgr, self.image_size)
+
+    def push(self, image_bgr: np.ndarray, media_timestamp: float, bbox_norm=None) -> VideoScore | None:
         """Add a sampled frame; returns the latest available window score."""
-        return self.push_preprocessed(preprocess_frame(image_bgr, self.image_size), media_timestamp)
+        return self.push_preprocessed(self.prepare(image_bgr, bbox_norm), media_timestamp)
 
     def push_preprocessed(self, frame_rgb: np.ndarray, media_timestamp: float) -> VideoScore | None:
-        """Same as ``push`` for a frame already passed through ``preprocess_frame``."""
+        """Same as ``push`` for a frame already passed through ``prepare``."""
         self._frames.append((media_timestamp, frame_rgb))
         self._since_last += 1
         if len(self._frames) < self.clip_length:

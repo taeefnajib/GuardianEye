@@ -1,38 +1,38 @@
 {
   "pose_only": {
     "config": "pose_only",
-    "candidate": 0.5,
-    "possible": 0.4,
-    "persistence": 0.25,
-    "precision": 0.8536585365853658,
+    "candidate": 0.8,
+    "possible": 0.7,
+    "persistence": 0.5,
+    "precision": 0.8974358974358975,
     "recall": 0.875,
-    "f1": 0.8641975308641976,
-    "fp": 6,
-    "hard_negative_fp": 5,
-    "latency": 0.9500000000000002
+    "f1": 0.8860759493670887,
+    "fp": 4,
+    "hard_negative_fp": 2,
+    "latency": 1.4500000000000002
   },
   "video_only": {
     "config": "video_only",
     "candidate": 0.8,
     "possible": 0.7,
-    "persistence": 0.75,
-    "precision": 0.9230769230769231,
-    "recall": 0.9,
-    "f1": 0.9113924050632911,
-    "fp": 3,
-    "hard_negative_fp": 2,
-    "latency": 1.7250000000000003
+    "persistence": 0.25,
+    "precision": 0.8666666666666667,
+    "recall": 0.975,
+    "f1": 0.9176470588235294,
+    "fp": 6,
+    "hard_negative_fp": 5,
+    "latency": 1.1000000000000005
   },
   "hybrid_weighted": {
     "config": "hybrid_weighted",
-    "candidate": 0.6,
-    "possible": 0.5,
+    "candidate": 0.7,
+    "possible": 0.6,
     "persistence": 0.5,
-    "precision": 0.9230769230769231,
-    "recall": 0.9,
-    "f1": 0.9113924050632911,
-    "fp": 3,
-    "hard_negative_fp": 2,
+    "precision": 0.9743589743589743,
+    "recall": 0.95,
+    "f1": 0.9620253164556962,
+    "fp": 1,
+    "hard_negative_fp": 1,
     "latency": 1.25
   },
   "hybrid_meta": {
@@ -40,23 +40,23 @@
     "candidate": 0.8,
     "possible": 0.7,
     "persistence": 0.5,
-    "precision": 0.9024390243902439,
-    "recall": 0.925,
-    "f1": 0.9135802469135802,
-    "fp": 4,
-    "hard_negative_fp": 3,
-    "latency": 1.35
+    "precision": 0.9743589743589743,
+    "recall": 0.95,
+    "f1": 0.9620253164556962,
+    "fp": 1,
+    "hard_negative_fp": 1,
+    "latency": 1.275
   },
   "hybrid_meta_interaction": {
     "config": "hybrid_meta_interaction",
     "candidate": 0.8,
     "possible": 0.7,
     "persistence": 0.5,
-    "precision": 0.9024390243902439,
-    "recall": 0.925,
-    "f1": 0.9135802469135802,
-    "fp": 4,
-    "hard_negative_fp": 3,
-    "latency": 1.35
+    "precision": 0.9743589743589743,
+    "recall": 0.95,
+    "f1": 0.9620253164556962,
+    "fp": 1,
+    "hard_negative_fp": 1,
+    "latency": 1.275
   }
 }

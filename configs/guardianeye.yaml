@@ -27,8 +27,9 @@ pose:
   use_tracking: true
   # Seconds of pose history used by the pose branch.
   window_seconds: 1.5
-  # Optional learned pose classifier (scikit-learn, trained by
-  # ml/training/train_pose_classifier.py). Falls back to the heuristic scorer.
+  # Pose scorers in order of preference: skeleton-sequence GRU, then the
+  # window-feature classifier, then the heuristic. Missing files are skipped.
+  sequence_model_path: artifacts/checkpoints/pose_skeleton_gru.pt
   classifier_path: artifacts/checkpoints/pose_classifier.joblib
 
 video_classifier:
@@ -51,8 +52,8 @@ fusion:
   meta_model_path: artifacts/checkpoints/fusion_meta.json
 
 events:
-  possible_threshold: 0.7
-  candidate_threshold: 0.8
+  possible_threshold: 0.6
+  candidate_threshold: 0.7
   # Seconds the hybrid score must stay above candidate_threshold before an
   # incident is raised.
   persistence_seconds: 0.5

@@ -47,7 +47,32 @@ start/end times come from the per-frame labels (first/last frame labelled
 `fall`, frame *k* → `(k-1)/fps` seconds), never from filenames. Rows whose
 labels are inconsistent are listed in [dataset-summary.md](dataset-summary.md).
 
+### UR Fall Detection Dataset (URFD) — external test set
+
+| Field | Value |
+| --- | --- |
+| Source | https://fenix.ur.edu.pl/~mkepski/ds/uf.html |
+| Citation | B. Kwolek, M. Kepski, "Human fall detection on embedded platform using depth maps and wireless accelerometer", *Computer Methods and Programs in Biomedicine* 117(3), 2014, 489–501 |
+| Licence | CC BY-NC-SA 4.0, "intended for non-commercial academic use" (dataset page). Contact the authors for commercial use. Derived models and demos must stay non-commercial with attribution |
+| Access | Direct download, no registration (`scripts/fetch_urfd.py`, ~90 MB for what we use) |
+| Used | Camera 0 only (Kinect parallel to the floor): 30 fall + 40 ADL sequences, 30 fps |
+| Format | MP4 with depth (left) and RGB (right) side by side; we keep the RGB half, 320×240 (`scripts/build_urfd_manifest.py`) |
+| Labels | Per-frame posture labels (−1 not lying, 0 falling, 1 lying on the ground) in `urfall-cam0-falls.csv` / `urfall-cam0-adls.csv`, one row per video frame. Fall interval = first "falling" frame to end of clip (same convention as CAUCAFall) |
+| Subjects | Not published per sequence → `subject_id = Unknown` |
+| Notes | Staged in an office/lab. Several ADL sequences include intentional lying down (lying frames present in the labels): useful hard negatives. ADL activity types are not given per sequence, so the catalogue does not name them |
+
+**Role: external (cross-dataset) test only.** No subject IDs means we cannot
+split URFD leakage-safely, so it is never used for training, calibration,
+fusion or threshold tuning. All models are trained on CAUCAFall alone and
+evaluated on URFD as a different camera, room, resolution and set of people.
+
 ## Evaluated but not used (yet)
+
+Also surveyed on 2026-12-06: *Fall Vision* (Harvard Dataverse, CC0, but about
+50 GB with folder-level labels only); *GMDCSA-24* (1.1 GB, but its MIT and
+CC BY 4.0 licence statements conflict and the record has no description);
+a Figshare video set of 2,017 recordings (no licence stated, so not usable);
+the Multiple Cameras Fall Dataset (page blocked automated access).
 
 ### Kaggle — "Fall Detection Dataset" (uttejkumarkandagatla)
 
@@ -82,5 +107,5 @@ labels are inconsistent are listed in [dataset-summary.md](dataset-summary.md).
 
 `scripts/create_splits.py` assigns whole **subjects** to train / validation /
 test (seeded, deterministic), so no person appears in more than one split.
-With a single dataset there is no cross-dataset test yet; that is a known
-limitation (see [model-evaluation.md](model-evaluation.md)).
+URFD forms a fourth split, `external` (`data/splits/external.csv`), used only
+for cross-dataset evaluation (see [model-evaluation.md](model-evaluation.md)).

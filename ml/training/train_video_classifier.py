@@ -38,6 +38,7 @@ from torch.utils.data import DataLoader, Dataset
 from ml.datasets.cache import load_cache
 from ml.models.cnn_lstm import IMAGENET_MEAN, IMAGENET_STD, CnnLstmClassifier
 from services.inference.config import get_config, resolve_device, resolve_path
+from services.inference.video_branch import DEFAULT_CROP
 
 HARD_NEGATIVE_CLASSES = frozenset({"Kneel", "Pick up object", "Sit down"})
 
@@ -68,6 +69,7 @@ class ClipDataset(Dataset):
         stride: int,
         augment: bool,
         hard_negative_weight: float = 1.0,
+        input_mode: str = "full",
     ) -> None:
         self.clip_length = clip_length
         self.augment = augment
@@ -76,7 +78,8 @@ class ClipDataset(Dataset):
         classes = activity_classes()
         for vid in video_ids:
             cache = load_cache(vid)
-            frames, labels = cache["frames"], cache["labels"]
+            frames = cache["crop_frames"] if input_mode == "person_crop" else cache["frames"]
+            labels = cache["labels"]
             if len(frames) < clip_length:
                 continue
             self.frames[vid] = frames
@@ -165,6 +168,7 @@ def train_model(
     stride: int = 2,
     backbone: str = "mobilenet_v3_small",
     hard_negative_weight: float = 1.0,
+    input_mode: str = "full",
     seed: int = 7,
     log_prefix: str = "",
 ) -> tuple[dict, dict, list[dict]]:
@@ -178,8 +182,9 @@ def train_model(
     cfg = get_config()
     vc = cfg.video_classifier
     device = resolve_device(vc.device)
-    train = ClipDataset(train_ids, vc.clip_length, stride, augment=True, hard_negative_weight=hard_negative_weight)
-    val = ClipDataset(val_ids, vc.clip_length, 2, augment=False) if val_ids else None
+    train = ClipDataset(train_ids, vc.clip_length, stride, augment=True,
+                        hard_negative_weight=hard_negative_weight, input_mode=input_mode)
+    val = ClipDataset(val_ids, vc.clip_length, 2, augment=False, input_mode=input_mode) if val_ids else None
     print(f"{log_prefix}train clips {len(train)} (pos {train.labels.sum()})"
           + (f", val clips {len(val)} (pos {val.labels.sum()})" if val else ""))
     loader = DataLoader(train, batch_size=batch_size, shuffle=True, drop_last=True)
@@ -230,7 +235,8 @@ def load_model(state: dict, model_config: dict, device: str) -> CnnLstmClassifie
     return model.eval().to(device)
 
 
-def save_checkpoint(path, state: dict, model_config: dict, temperature: float, version: str) -> None:
+def save_checkpoint(path, state: dict, model_config: dict, temperature: float, version: str,
+                    input_mode: str = "full") -> None:
     cfg = get_config()
     vc = cfg.video_classifier
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -243,6 +249,8 @@ def save_checkpoint(path, state: dict, model_config: dict, temperature: float, v
             "sample_fps": cfg.sampling.target_fps,
             "temperature": temperature,
             "version": version,
+            "input_mode": input_mode,
+            "crop": DEFAULT_CROP,
         },
         path,
     )

@@ -17,7 +17,7 @@ from .events import EventState, TemporalEventEngine, Transition
 from .features import PoseWindow, frame_features
 from .fusion import FusionResult, ScoreFusion
 from .pose import COCO_SKELETON, PoseFrame, PoseModelError, YoloPoseAdapter
-from .pose_branch import PoseScore, PoseScorer, build_pose_scorer
+from .pose_branch import PoseScore, PoseScorerFactory
 from .video_branch import TemporalVideoClassifier, VideoClassifierUnavailable, VideoScore
 from .video_io import SampledFrame
 
@@ -58,7 +58,7 @@ class ModelBundle:
         self.pose_adapter: YoloPoseAdapter | None = None
         self.pose_status = ComponentStatus("pose", False, "Not loaded")
         self.video_status = ComponentStatus("video_classifier", False, "Not loaded")
-        self.pose_scorer: PoseScorer = build_pose_scorer(None)
+        self.pose_factory = PoseScorerFactory(None, None)
         self._video_checkpoint = resolve_path(config.video_classifier.checkpoint)
         self.video_device = resolve_device(config.video_classifier.device)
 
@@ -73,8 +73,11 @@ class ModelBundle:
             log.error("Pose model unavailable: %s", exc)
             self.pose_status = ComponentStatus("pose", False, str(exc))
 
-        classifier_path = resolve_path(cfg.pose.classifier_path) if cfg.pose.classifier_path else None
-        self.pose_scorer = build_pose_scorer(classifier_path)
+        self.pose_factory = PoseScorerFactory(
+            resolve_path(cfg.pose.sequence_model_path) if cfg.pose.sequence_model_path else None,
+            resolve_path(cfg.pose.classifier_path) if cfg.pose.classifier_path else None,
+            resolve_device(cfg.pose.device),
+        )
 
         try:
             probe = self.new_video_classifier()
@@ -100,7 +103,7 @@ class ModelBundle:
 
     @property
     def pose_kind(self) -> str:
-        return self.pose_scorer.kind
+        return self.pose_factory.kind
 
 
 class VideoAnalyzer:
@@ -116,6 +119,8 @@ class VideoAnalyzer:
             resolve_path(cfg.fusion.meta_model_path) if cfg.fusion.meta_model_path else None,
         )
         self.engine = TemporalEventEngine(cfg.events)
+        self.pose_scorer = models.pose_factory.create()
+        self.pose_scorer.reset()
         self.video_clf: TemporalVideoClassifier | None = None
         if models.video_status.available:
             try:
@@ -130,11 +135,11 @@ class VideoAnalyzer:
         start = time.perf_counter()
         with models.lock:
             pose = models.pose_adapter.infer(frame.image, frame.media_timestamp)
-            video_score = self.video_clf.push(frame.image, frame.media_timestamp) if self.video_clf else None
-
-        self.window.push(frame_features(pose))
-        feats = self.window.features()
-        pose_score = models.pose_scorer.score(feats) if feats is not None else None
+            bbox = pose.person.bbox if pose.person is not None else None
+            video_score = self.video_clf.push(frame.image, frame.media_timestamp, bbox) if self.video_clf else None
+            self.window.push(frame_features(pose))
+            feats = self.window.features()
+            pose_score = self.pose_scorer.update(pose, feats)
 
         fusion = self.fusion.fuse(
             pose_score.score if pose_score else None,

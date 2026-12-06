@@ -18,13 +18,18 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 from ml.evaluation.replay import branch_scores
 from services.inference.config import get_config, resolve_device, resolve_path
-from services.inference.pose_branch import build_pose_scorer
+from services.inference.pose_branch import PoseScorerFactory
 from services.inference.video_branch import TemporalVideoClassifier
 
 
 def main() -> int:
     cfg = get_config()
-    scorer = build_pose_scorer(resolve_path(cfg.pose.classifier_path) if cfg.pose.classifier_path else None)
+    factory = PoseScorerFactory(
+        resolve_path(cfg.pose.sequence_model_path) if cfg.pose.sequence_model_path else None,
+        resolve_path(cfg.pose.classifier_path) if cfg.pose.classifier_path else None,
+        resolve_device(cfg.pose.device),
+    )
+    scorer = factory.create()
     clf = TemporalVideoClassifier(
         resolve_path(cfg.video_classifier.checkpoint), resolve_device(cfg.video_classifier.device),
         cfg.video_classifier.stride_frames,

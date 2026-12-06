@@ -126,10 +126,10 @@ class VideoCatalogue:
 
     def list(self) -> list[VideoSummary]:
         # Held-out clips first: demoing on training subjects overstates performance.
-        order = {"test": 0, "validation": 1, "train": 2}
+        order = {"test": 0, "external": 1, "validation": 2, "train": 3}
         return [e.summary for e in sorted(
             self._entries.values(),
-            key=lambda e: (order.get(e.summary.split, 3), e.summary.activity_label.value, e.summary.title),
+            key=lambda e: (order.get(e.summary.split, 4), e.summary.activity_label.value, e.summary.title),
         )]
 
     def get(self, video_id: str) -> CatalogueEntry | None:

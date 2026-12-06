@@ -39,7 +39,7 @@ export interface SystemStatus {
   demo_mode: boolean;
   notification_mode: string;
   pose: ComponentStatus;
-  pose_scorer: "learned" | "heuristic";
+  pose_scorer: "sequence" | "learned" | "heuristic";
   video_classifier: ComponentStatus;
   fusion_method: string;
   sampling_fps: number;

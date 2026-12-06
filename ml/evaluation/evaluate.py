@@ -27,7 +27,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from ml.evaluation.replay import ReplayResult, branch_scores, fuse_and_detect
 from services.inference.config import get_config, resolve_device, resolve_path
 from services.inference.fusion import ScoreFusion
-from services.inference.pose_branch import HeuristicPoseScorer, build_pose_scorer
+from services.inference.pose_branch import HeuristicPoseScorer, PoseScorerFactory
 from services.inference.video_branch import TemporalVideoClassifier, VideoClassifierUnavailable
 
 PRE_TOLERANCE = 1.0
@@ -123,7 +123,12 @@ def main() -> int:
     manifest = pd.read_csv(resolve_path(cfg.paths.video_catalogue), dtype=str, keep_default_na=False)
     ids = pd.read_csv(resolve_path(f"data/splits/{args.split}.csv"))["video_id"].tolist()
 
-    scorer = build_pose_scorer(resolve_path(cfg.pose.classifier_path) if cfg.pose.classifier_path else None)
+    factory = PoseScorerFactory(
+        resolve_path(cfg.pose.sequence_model_path) if cfg.pose.sequence_model_path else None,
+        resolve_path(cfg.pose.classifier_path) if cfg.pose.classifier_path else None,
+        resolve_device(cfg.pose.device),
+    )
+    scorer = factory.create()
     try:
         clf = TemporalVideoClassifier(resolve_path(cfg.video_classifier.checkpoint),
                                       resolve_device(cfg.video_classifier.device), cfg.video_classifier.stride_frames)
@@ -150,7 +155,7 @@ def main() -> int:
     # so baselines are not judged at thresholds tuned for the deployed hybrid.
     cv_path = resolve_path("artifacts/metrics/cv_thresholds.json")
     cv_best = json.loads(cv_path.read_text()) if cv_path.exists() else {}
-    cv_key = {"pose_only_learned": "pose_only", "video_only": "video_only", "hybrid_weighted": "hybrid_weighted"}
+    cv_key = {"pose_only_learned": "pose_only", "pose_only_sequence": "pose_only", "video_only": "video_only", "hybrid_weighted": "hybrid_weighted"}
 
     def events_for(name: str):
         b = cv_best.get(cv_key.get(name, ""))
@@ -167,6 +172,7 @@ def main() -> int:
         "config_fingerprint": cfg.fingerprint(),
         "events_config": cfg.events.model_dump(),
         "pose_scorer": scorer.kind,
+        "pose_model_version": factory.version,
         "video_classifier": clf.version if clf else None,
         "tolerance_seconds": {"pre": PRE_TOLERANCE, "post": POST_TOLERANCE},
         "results": {},

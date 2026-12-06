@@ -54,7 +54,7 @@ class SystemStatus(BaseModel):
     demo_mode: bool
     notification_mode: str
     pose: ComponentStatusModel
-    pose_scorer: Literal["learned", "heuristic"]
+    pose_scorer: Literal["sequence", "learned", "heuristic"]
     video_classifier: ComponentStatusModel
     fusion_method: str
     sampling_fps: float

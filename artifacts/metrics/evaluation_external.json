@@ -1,0 +1,2421 @@
+{
+  "split": "external",
+  "videos": 70,
+  "generated_at": "2026-12-06T05:46:07.274766+00:00",
+  "config_fingerprint": "7902daa99ec7",
+  "events_config": {
+    "possible_threshold": 0.6,
+    "candidate_threshold": 0.7,
+    "persistence_seconds": 0.5,
+    "release_seconds": 0.75,
+    "cooldown_seconds": 8.0
+  },
+  "pose_scorer": "sequence",
+  "pose_model_version": "skeleton_gru-cv-202612060541",
+  "video_classifier": "cnn_lstm-person_crop-cv-202612060541",
+  "tolerance_seconds": {
+    "pre": 1.0,
+    "post": 3.0
+  },
+  "results": {
+    "pose_only_heuristic": {
+      "thresholds": {
+        "candidate": 0.7,
+        "possible": 0.6,
+        "persistence_seconds": 0.5
+      },
+      "event": {
+        "precision": 0.8333333333333334,
+        "recall": 0.16666666666666666,
+        "f1": 0.2777777777777778,
+        "true_positives": 5,
+        "false_negatives": 25,
+        "false_positive_alerts": 1,
+        "confusion_matrix_videos": {
+          "fall_detected": 5,
+          "fall_missed": 25,
+          "nonfall_alerted": 1,
+          "nonfall_clear": 39
+        },
+        "false_positives_per_video_hour": 9.155645981688705,
+        "video_hours": 0.10922222222222226,
+        "latency_seconds_mean": 2.1734,
+        "latency_seconds_median": 1.9666666666666668,
+        "per_video": [
+          {
+            "video_id": "urfd-adl-01",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-02",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-03",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-04",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-05",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-06",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-07",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-08",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-09",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-10",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-11",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-12",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-13",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-14",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-15",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-16",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-17",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-18",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-19",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-20",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-21",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-22",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-23",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-24",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-25",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-26",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-27",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-28",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-29",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-30",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-31",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-32",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-33",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-34",
+            "label": "Non-fall",
+            "alerts": [
+              5.9
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-35",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-36",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-37",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-38",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-39",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-40",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-01",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-02",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-03",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-04",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-05",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-06",
+            "label": "Fall",
+            "alerts": [
+              2.7666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-07",
+            "label": "Fall",
+            "alerts": [
+              4.766666666666667
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-08",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-09",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-10",
+            "label": "Fall",
+            "alerts": [
+              3.9
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-11",
+            "label": "Fall",
+            "alerts": [
+              3.5
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-12",
+            "label": "Fall",
+            "alerts": [
+              2.7666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-13",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-14",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-15",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-16",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-17",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-18",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-19",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-20",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-21",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-22",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-23",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-24",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-25",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-26",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-27",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-28",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-29",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-30",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          }
+        ]
+      },
+      "event_ci95": {
+        "precision": [
+          0.5,
+          1.0
+        ],
+        "recall": [
+          0.03571428571428571,
+          0.3182272727272727
+        ],
+        "f1": [
+          0.06666666666666667,
+          0.4668421052631577
+        ]
+      },
+      "frame_hybrid": {
+        "coverage": 0.7511693171188026,
+        "roc_auc": 0.8521689043707228,
+        "average_precision": 0.5648872279094459
+      },
+      "frame_pose": {
+        "coverage": 0.7511693171188026,
+        "roc_auc": 0.8521689043707228,
+        "average_precision": 0.5648872279094459
+      },
+      "frame_video": {
+        "coverage": 0.0
+      }
+    },
+    "pose_only_sequence": {
+      "thresholds": {
+        "candidate": 0.8,
+        "possible": 0.7,
+        "persistence_seconds": 0.5
+      },
+      "event": {
+        "precision": 0.8181818181818182,
+        "recall": 0.3,
+        "f1": 0.43902439024390244,
+        "true_positives": 9,
+        "false_negatives": 21,
+        "false_positive_alerts": 2,
+        "confusion_matrix_videos": {
+          "fall_detected": 9,
+          "fall_missed": 21,
+          "nonfall_alerted": 2,
+          "nonfall_clear": 38
+        },
+        "false_positives_per_video_hour": 18.31129196337741,
+        "video_hours": 0.10922222222222226,
+        "latency_seconds_mean": 2.274111111111111,
+        "latency_seconds_median": 2.2333333333333334,
+        "per_video": [
+          {
+            "video_id": "urfd-adl-01",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-02",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-03",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-04",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-05",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-06",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-07",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-08",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-09",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-10",
+            "label": "Non-fall",
+            "alerts": [
+              8.9
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-11",
+            "label": "Non-fall",
+            "alerts": [
+              8.766666666666667
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-12",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-13",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-14",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-15",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-16",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-17",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-18",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-19",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-20",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-21",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-22",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-23",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-24",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-25",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-26",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-27",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-28",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-29",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-30",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-31",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-32",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-33",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-34",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-35",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-36",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-37",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-38",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-39",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-40",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-01",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-02",
+            "label": "Fall",
+            "alerts": [
+              3.6333333333333333
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-03",
+            "label": "Fall",
+            "alerts": [
+              7.133333333333334
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-04",
+            "label": "Fall",
+            "alerts": [
+              2.9
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-05",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-06",
+            "label": "Fall",
+            "alerts": [
+              2.5
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-07",
+            "label": "Fall",
+            "alerts": [
+              4.9
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-08",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-09",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-10",
+            "label": "Fall",
+            "alerts": [
+              3.7666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-11",
+            "label": "Fall",
+            "alerts": [
+              3.7666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-12",
+            "label": "Fall",
+            "alerts": [
+              2.7666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-13",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-14",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-15",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-16",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-17",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-18",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-19",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-20",
+            "label": "Fall",
+            "alerts": [
+              3.1333333333333333
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-21",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-22",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-23",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-24",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-25",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-26",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-27",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-28",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-29",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-30",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          }
+        ]
+      },
+      "event_ci95": {
+        "precision": [
+          0.5555555555555556,
+          1.0
+        ],
+        "recall": [
+          0.14285714285714285,
+          0.4706290849673202
+        ],
+        "f1": [
+          0.23245847176079731,
+          0.6153846153846153
+        ]
+      },
+      "frame_hybrid": {
+        "coverage": 0.5101340816962894,
+        "roc_auc": 0.8416516047759885,
+        "average_precision": 0.5651855291288971
+      },
+      "frame_pose": {
+        "coverage": 0.5101340816962894,
+        "roc_auc": 0.8416516047759885,
+        "average_precision": 0.5651855291288971
+      },
+      "frame_video": {
+        "coverage": 0.6725912067352666,
+        "roc_auc": 0.7277622573990805,
+        "average_precision": 0.3689923065245526
+      }
+    },
+    "video_only": {
+      "thresholds": {
+        "candidate": 0.8,
+        "possible": 0.7,
+        "persistence_seconds": 0.25
+      },
+      "event": {
+        "precision": 0.3508771929824561,
+        "recall": 0.6666666666666666,
+        "f1": 0.4597701149425287,
+        "true_positives": 20,
+        "false_negatives": 10,
+        "false_positive_alerts": 37,
+        "confusion_matrix_videos": {
+          "fall_detected": 20,
+          "fall_missed": 10,
+          "nonfall_alerted": 34,
+          "nonfall_clear": 6
+        },
+        "false_positives_per_video_hour": 338.7589013224821,
+        "video_hours": 0.10922222222222226,
+        "latency_seconds_mean": 0.9216666666666666,
+        "latency_seconds_median": 0.9666666666666666,
+        "per_video": [
+          {
+            "video_id": "urfd-adl-01",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-02",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-03",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-04",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-05",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-06",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-07",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-08",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-09",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-10",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-11",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-12",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-13",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-14",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-15",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-16",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-17",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-18",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-19",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-20",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-21",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-22",
+            "label": "Non-fall",
+            "alerts": [
+              3.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-23",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-24",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-25",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-26",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-27",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-28",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-29",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-30",
+            "label": "Non-fall",
+            "alerts": [
+              4.266666666666667,
+              12.766666666666667
+            ],
+            "detected": null,
+            "false_positives": 2
+          },
+          {
+            "video_id": "urfd-adl-31",
+            "label": "Non-fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-32",
+            "label": "Non-fall",
+            "alerts": [
+              4.766666666666667
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-33",
+            "label": "Non-fall",
+            "alerts": [
+              5.266666666666667
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-34",
+            "label": "Non-fall",
+            "alerts": [
+              5.266666666666667
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-35",
+            "label": "Non-fall",
+            "alerts": [
+              3.7666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-36",
+            "label": "Non-fall",
+            "alerts": [
+              3.7666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-37",
+            "label": "Non-fall",
+            "alerts": [
+              6.766666666666667
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-38",
+            "label": "Non-fall",
+            "alerts": [
+              8.266666666666667
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-39",
+            "label": "Non-fall",
+            "alerts": [
+              3.7666666666666666
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-40",
+            "label": "Non-fall",
+            "alerts": [
+              4.766666666666667
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-fall-01",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-02",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-03",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": false,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-fall-04",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-05",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-06",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-07",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-08",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-09",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": false,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-fall-10",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-11",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-12",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-13",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-14",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-15",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-16",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-17",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-18",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-19",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-20",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-21",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-22",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-23",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-24",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-25",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-26",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-27",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-28",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-29",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-30",
+            "label": "Fall",
+            "alerts": [
+              2.2666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          }
+        ]
+      },
+      "event_ci95": {
+        "precision": [
+          0.2257647385984427,
+          0.47368421052631576
+        ],
+        "recall": [
+          0.48714285714285716,
+          0.8334677419354838
+        ],
+        "f1": [
+          0.3170731707317073,
+          0.5833333333333334
+        ]
+      },
+      "frame_hybrid": {
+        "coverage": 0.6725912067352666,
+        "roc_auc": 0.7277622573990805,
+        "average_precision": 0.3689923065245526
+      },
+      "frame_pose": {
+        "coverage": 0.5101340816962894,
+        "roc_auc": 0.8416516047759885,
+        "average_precision": 0.5651855291288971
+      },
+      "frame_video": {
+        "coverage": 0.6725912067352666,
+        "roc_auc": 0.7277622573990805,
+        "average_precision": 0.3689923065245526
+      }
+    },
+    "hybrid_weighted": {
+      "thresholds": {
+        "candidate": 0.7,
+        "possible": 0.6,
+        "persistence_seconds": 0.5
+      },
+      "event": {
+        "precision": 0.45714285714285713,
+        "recall": 0.5333333333333333,
+        "f1": 0.4923076923076923,
+        "true_positives": 16,
+        "false_negatives": 14,
+        "false_positive_alerts": 19,
+        "confusion_matrix_videos": {
+          "fall_detected": 16,
+          "fall_missed": 14,
+          "nonfall_alerted": 19,
+          "nonfall_clear": 21
+        },
+        "false_positives_per_video_hour": 173.95727365208538,
+        "video_hours": 0.10922222222222226,
+        "latency_seconds_mean": 1.7416666666666667,
+        "latency_seconds_median": 1.7166666666666666,
+        "per_video": [
+          {
+            "video_id": "urfd-adl-01",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-02",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-03",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-04",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-05",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-06",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-07",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-08",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-09",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-10",
+            "label": "Non-fall",
+            "alerts": [
+              8.633333333333333
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-11",
+            "label": "Non-fall",
+            "alerts": [
+              8.633333333333333
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-12",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-13",
+            "label": "Non-fall",
+            "alerts": [
+              7.133333333333334
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-14",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-15",
+            "label": "Non-fall",
+            "alerts": [
+              6.4
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-16",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-17",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-18",
+            "label": "Non-fall",
+            "alerts": [
+              2.4
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-19",
+            "label": "Non-fall",
+            "alerts": [
+              6.9
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-20",
+            "label": "Non-fall",
+            "alerts": [
+              2.4
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-21",
+            "label": "Non-fall",
+            "alerts": [
+              7.266666666666667
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-22",
+            "label": "Non-fall",
+            "alerts": [
+              5.766666666666667
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-23",
+            "label": "Non-fall",
+            "alerts": [
+              4.5
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-24",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-25",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-26",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-27",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-28",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-29",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-30",
+            "label": "Non-fall",
+            "alerts": [
+              8.633333333333333
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-31",
+            "label": "Non-fall",
+            "alerts": [
+              5.9
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-32",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-33",
+            "label": "Non-fall",
+            "alerts": [
+              4.9
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-34",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-adl-35",
+            "label": "Non-fall",
+            "alerts": [
+              3.9
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-36",
+            "label": "Non-fall",
+            "alerts": [
+              8.633333333333333
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-37",
+            "label": "Non-fall",
+            "alerts": [
+              9.9
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-38",
+            "label": "Non-fall",
+            "alerts": [
+              8.4
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-39",
+            "label": "Non-fall",
+            "alerts": [
+              7.4
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-adl-40",
+            "label": "Non-fall",
+            "alerts": [
+              9.4
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "urfd-fall-01",
+            "label": "Fall",
+            "alerts": [
+              4.266666666666667
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-02",
+            "label": "Fall",
+            "alerts": [
+              2.9
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-03",
+            "label": "Fall",
+            "alerts": [
+              6.766666666666667
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-04",
+            "label": "Fall",
+            "alerts": [
+              2.4
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-05",
+            "label": "Fall",
+            "alerts": [
+              4.633333333333334
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-06",
+            "label": "Fall",
+            "alerts": [
+              2.4
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-07",
+            "label": "Fall",
+            "alerts": [
+              4.266666666666667
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-08",
+            "label": "Fall",
+            "alerts": [
+              2.9
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-09",
+            "label": "Fall",
+            "alerts": [
+              5.4
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-10",
+            "label": "Fall",
+            "alerts": [
+              2.7666666666666666
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-11",
+            "label": "Fall",
+            "alerts": [
+              3.5
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-12",
+            "label": "Fall",
+            "alerts": [
+              2.6333333333333333
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-13",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-14",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-15",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-16",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-17",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-18",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-19",
+            "label": "Fall",
+            "alerts": [
+              2.4
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-20",
+            "label": "Fall",
+            "alerts": [
+              2.9
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-21",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-22",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-23",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-24",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-25",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-26",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-27",
+            "label": "Fall",
+            "alerts": [
+              3.0
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-28",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-29",
+            "label": "Fall",
+            "alerts": [
+              3.1333333333333333
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "urfd-fall-30",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          }
+        ]
+      },
+      "event_ci95": {
+        "precision": [
+          0.29727227227227226,
+          0.6177231237322515
+        ],
+        "recall": [
+          0.35290143084260733,
+          0.705977229601518
+        ],
+        "f1": [
+          0.33962264150943394,
+          0.6363636363636364
+        ]
+      },
+      "frame_hybrid": {
+        "coverage": 0.6725912067352666,
+        "roc_auc": 0.7851485576248061,
+        "average_precision": 0.40314850147894393
+      },
+      "frame_pose": {
+        "coverage": 0.5101340816962894,
+        "roc_auc": 0.8416516047759885,
+        "average_precision": 0.5651855291288971
+      },
+      "frame_video": {
+        "coverage": 0.6725912067352666,
+        "roc_auc": 0.7277622573990805,
+        "average_precision": 0.3689923065245526
+      }
+    }
+  }
+}

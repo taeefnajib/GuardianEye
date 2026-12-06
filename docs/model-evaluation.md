@@ -1,85 +1,99 @@
 # Model evaluation
 
 All numbers come from `artifacts/metrics/*.json`. They are measured on
-**CAUCAFall only** (staged falls, one camera setup, 10 subjects). They do
+**CAUCAFall** (training and test) and **URFD** (external test) (staged falls, one camera setup, 10 subjects). They do
 **not** establish real-world aged-care performance.
 
-## Current protocol (v2: subject-wise cross-validation)
+## Current protocol (v3: skeleton sequences + person crops + external test)
 
-| Item | Value |
-| --- | --- |
-| Data | CAUCAFall v4, 100 videos (50 fall / 50 non-fall), 720×480 @ 20 fps |
-| Held-out test | Subjects **S01, S09** (20 videos). Not used for any training, calibration, fusion or threshold choice |
-| Development data | The other 8 subjects (80 videos) in 4 subject-wise folds: [S02 S06] [S07 S08] [S03 S10] [S04 S05] |
-| Pose branch | YOLO11n-pose + ByteTrack at 8 fps (14.8 ms/frame on an RTX 3060) → 9 window features → HistGradientBoosting |
-| Video branch | MobileNetV3-small + LSTM(128), 16-frame / 2 s clips at 112 px, **fixed 6 epochs** (no epoch selection on held-out data), hard non-falls (kneel, pick up object, sit down) weighted ×2 in the loss |
-| Out-of-fold (OOF) scoring | Each development video is scored by models trained on the other 3 folds |
-| Calibration | Pose: Platt scaling (a 0.49, b −0.62); video: temperature 1.81. Both fitted on pooled OOF scores |
-| Fusion | Logistic meta-classifier on OOF scores: `σ(−4.32 + 4.00·pose + 5.85·video)`. A variant with a pose×video interaction term performed the same and was not chosen |
-| Thresholds | Tuned on OOF events **separately for every configuration** (selection: best F1, then fewer FPs, then lower latency). Deployed hybrid: possible 0.7, candidate 0.8, persistence 0.5 s, release 0.75 s, cooldown 8 s |
-| Final models | Retrained on all 80 development videos with the same recipe; OOF calibration applied |
+Same subject-wise cross-validation as v2 (4 folds of the 8 non-test
+CAUCAFall subjects, test subjects S01/S09 untouched). Three modelling changes:
 
-Command: `python -m ml.training.cross_validate --epochs 6 --hard-negative-weight 2`
+| Change | v2 | v3 |
+| --- | --- | --- |
+| Pose branch | 9 summary features per 1.5 s window → HistGradientBoosting | **Skeleton GRU** over 16 frames (2 s) of normalised keypoints: hip-centred, scaled by the window's upright body height, with confidences, a visibility flag, box aspect and relative box height (`services/inference/skeleton.py`). Temperature-calibrated (T = 2.69) |
+| Video input | Whole frame resized to 112 px | **Person-centred crop**: a square of 1.6 × the tracked box, smoothed over time, and kept when the person is briefly lost (`CropTracker`), resized to 112 px. Temperature 2.08 |
+| Second dataset | none | **URFD** (70 clips, 320×240, another room, camera and set of people) as an **external test only**. No URFD clip is used for training or tuning |
 
-**Event protocol.** A fall video is detected if an alert fires within
-[annotated start − 1 s, annotated end + 3 s]. Latency = alert time − annotated
-start. Every other alert is a false positive. CAUCAFall's "fall" frames run
-from fall onset to the end of the clip (they include lying on the floor).
+The training and live paths share the same encoding and crop code, and the
+crop mode is stored in the checkpoint. Command:
+`python -m ml.training.cross_validate --epochs 6 --hard-negative-weight 2`
+(defaults: `--pose-model sequence --video-input person_crop`).
 
-### Out-of-fold results (80 development videos: 40 falls, 40 non-falls)
+### Out-of-fold results (80 development videos)
 
-| Configuration | Precision | Recall | F1 | FP alerts (of which on kneel / pick up / sit) | Median latency |
-| --- | --- | --- | --- | --- | --- |
-| Pose only (learned) | 0.85 | 0.88 | 0.86 | 6 (5) | 0.95 s |
-| Video only | 0.92 | 0.90 | 0.91 | 3 (2) | 1.73 s |
-| Hybrid weighted | 0.92 | 0.90 | 0.91 | 3 (2) | 1.25 s |
-| **Hybrid meta (deployed)** | 0.90 | 0.93 | 0.91 | 4 (3) | 1.35 s |
+| Configuration | v2 F1 (FPs) | **v3 P / R / F1** | v3 FP alerts (of which on kneel / pick up / sit) | Median latency |
+| --- | --- | --- | --- | --- |
+| Pose only | 0.86 (6) | 0.90 / 0.88 / 0.89 | 4 (2) | 1.45 s |
+| Video only | 0.91 (3) | 0.87 / 0.97 / 0.92 | 6 (5) | 1.10 s |
+| **Hybrid weighted (deployed)** | 0.91 (3) | **0.97 / 0.95 / 0.96** | **1 (1)** | 1.25 s |
+| Hybrid meta / meta + interaction | 0.91 (4) | 0.97 / 0.95 / 0.96 | 1 (1) | 1.27 s |
 
-OOF frame-level ROC-AUC / AP: pose 0.932 / 0.891, video 0.965 / 0.960.
+OOF frame-level ROC-AUC / AP: skeleton GRU 0.974 / 0.958 (v2 pose 0.932 / 0.891);
+person-crop video 0.967 / 0.959 (v2 0.965 / 0.960).
 
-### Held-out test (S01, S09: 10 falls, 10 non-falls)
+On their own, the crops do not make the video branch better at ranking
+frames. What changes is that the two branches are now **both strong and make
+different mistakes**: the logistic fusion weights them almost equally
+(pose 3.90, video 4.16; v2: 4.00 vs 5.85). Combining them removes most false
+alarms. Weighted fusion tied the meta models and alerted slightly sooner, so
+it was deployed: 0.45 · pose + 0.55 · video, candidate 0.7, possible 0.6,
+persistence 0.5 s.
+
+### Held-out CAUCAFall test (S01, S09: 10 falls, 10 non-falls)
 
 | Configuration | Precision | Recall | F1 (95% bootstrap CI) | FP alerts | Median latency |
 | --- | --- | --- | --- | --- | --- |
-| Pose only (heuristic) | 1.00 | 0.10 | 0.18 (0.00–0.46) | 0 | 5.15 s |
-| Pose only (learned) | 0.70 | 0.70 | 0.70 (0.42–0.90) | 3 | 0.70 s |
-| Video only | 0.83 | 1.00 | 0.91 (0.74–1.00) | 2 | 1.78 s |
-| Hybrid weighted | 0.83 | 1.00 | 0.91 (0.74–1.00) | 2 | 1.23 s |
-| **Hybrid meta (deployed)** | 0.83 | **1.00** | **0.91** (0.74–1.00) | 2 | 1.45 s |
+| Pose only (heuristic) | 1.00 | 0.20 | 0.33 (0.00–0.67) | 0 | 3.25 s |
+| Pose only (skeleton GRU) | 1.00 | 0.70 | 0.82 (0.55–1.00) | 0 | 1.45 s |
+| Video only (person crop) | 1.00 | 1.00 | 1.00 | 0 | 1.23 s |
+| **Hybrid weighted (deployed)** | **1.00** | **1.00** | **1.00** | **0** | 1.40 s |
 
-Deployed confusion matrix (videos): falls detected 10 / missed 0; non-falls
-clear 8 / alerted 2. Frame-level hybrid ROC-AUC 0.953, AP 0.868 (video alone:
-0.911 / 0.802).
+The two false alarms reported in the app are gone. Peak hybrid score:
+`s01-kneel` 0.28 (v2: 0.98), `s09-pick-up-object` 0.24 (v2: 0.99). The live API
+gives the same result. Frame-level hybrid ROC-AUC 0.971, AP 0.914.
 
-**Caveat:** the two remaining false alarms were reported while using the app
-(both are test clips). They prompted the v2 retrain, but no test video was
-used for fitting or selection, and thresholds were not adjusted after seeing
-test results.
+**Read this with care:** 20 test videos is very small, and a perfect score
+here is not evidence that the system is perfect. The test set is also no
+longer fully independent, because the v2 → v3 changes were motivated by two
+test clips (no test video was used for fitting, selection or thresholds). The
+external test below is the more honest estimate of generalisation.
 
-### Remaining false alarms: diagnosis
+### External test: URFD (cross-dataset; 30 falls, 40 daily activities)
 
-| Clip | Alert | What the branches say |
-| --- | --- | --- |
-| `caucafall-s01-kneel` | 3.9 s | Video classifier 0.94–0.97 for ~7 s (confidently wrong). YOLO loses the kneeling person behind furniture for stretches, so only video evidence exists then. When pose is present it disagrees (torso 4–19° from vertical, pose 0.17–0.34), but the fusion weights video more heavily (5.85 vs 4.00) because video is the more reliable branch on OOF data |
-| `caucafall-s09-pick-up-object` | 5.9 s | Video 0.87–0.97 *and* pose partly agrees (torso bent 66–94°, pose up to 0.86). From this viewpoint, bending to the floor resembles the early part of a fall |
+| Configuration | Precision | Recall | F1 (95% CI) | FP alerts | Non-fall clips alerted |
+| --- | --- | --- | --- | --- | --- |
+| Pose only (heuristic) | 0.83 | 0.17 | 0.28 (0.07–0.47) | 1 | 1 / 40 |
+| Pose only (skeleton GRU) | 0.82 | 0.30 | 0.44 (0.23–0.62) | 2 | 2 / 40 (both intentional lying down) |
+| Video only (person crop) | 0.35 | 0.67 | 0.46 (0.32–0.58) | 37 | 34 / 40 |
+| **Hybrid weighted (deployed)** | 0.46 | 0.53 | **0.49** (0.34–0.64) | 19 | 19 / 40 |
 
-Neither is fixable by threshold tuning without losing falls. Earlier
-experiments (see history) showed that discounting single-branch evidence and
-requiring a "lying" end posture both cost real falls: forward falls and
-falls from sitting often never look horizontal in 2D. Likely fixes are
-modelling changes:
+**The system does not generalise to a new camera and room.** Thresholds,
+calibration and models are all CAUCAFall-only. Diagnosis:
 
-1. **Person-centred video input:** crop the clip around the tracked bounding
-   box so the classifier sees the body at higher resolution instead of a
-   112 px whole frame.
-2. **Skeleton sequence model** (GRU / ST-GCN on keypoint sequences) instead
-   of summary window features.
-3. **More, and more varied, non-fall data** (an external dataset), plus
-   cross-dataset evaluation.
+- **Person detection transfers**: YOLO finds the person in 77–82% of URFD
+  frames (CAUCAFall 86%).
+- **The video classifier does not**: frame ROC-AUC drops from 0.97 to 0.73. It
+  scores ordinary URFD activity as fall-like, presumably because it learned
+  CAUCAFall's room, lighting and image statistics as well as body motion.
+- **The skeleton GRU transfers better** (ROC-AUC 0.84, only 2 false alarms,
+  both clips where the person deliberately lies on the floor), but it is too
+  conservative at the CAUCAFall-tuned threshold and catches only 30% of falls.
+
+Deploying a model like this in a new room would need data from that room, or
+from many varied rooms, for training and calibration. Next experiments: train
+on CAUCAFall + URFD with URFD held out by sequence (no subject IDs are
+published), rely more on the pose branch out-of-domain, and add a third
+dataset so one stays fully external.
 
 ## History
 
-**v1 (superseded):** trained on 6 subjects, with calibration, fusion and
+**v2:** HGB pose features, whole-frame video, CV-fitted logistic fusion.
+CAUCAFall test: P 0.83, R 1.00, F1 0.91, 2 FPs (`s01-kneel`,
+`s09-pick-up-object`). The video branch was confidently wrong on both clips,
+and the pose branch was too weak to override it.
+
+**v1:** trained on 6 subjects, with calibration, fusion and
 thresholds fitted on a 20-video validation split (S02, S08). Test: hybrid
 P 0.82, R 0.90, F1 0.86, 2 FPs (the same kneel and pick-up clips), missed
 `s09-fall-forward`. v2 improved recall (0.90 → 1.00) and latency, but not
@@ -94,7 +108,7 @@ these false alarms.
 
 ## Limitations
 
-- Single dataset, staged falls, one camera layout, 10 subjects.
+- Trained on a single dataset (staged falls, one camera layout, 10 subjects); the cross-dataset results above show poor transfer.
 - The test set is small: 10 falls and 2 false-alarm events, so confidence
   intervals are wide. The false-positive rate per hour is not meaningful at
   this size.
@@ -108,4 +122,5 @@ these false alarms.
 .venv/Scripts/python scripts/extract_features.py
 .venv/Scripts/python -m ml.training.cross_validate --epochs 6 --hard-negative-weight 2
 .venv/Scripts/python -m ml.evaluation.evaluate --split test
+.venv/Scripts/python -m ml.evaluation.evaluate --split external   # URFD
 ```
