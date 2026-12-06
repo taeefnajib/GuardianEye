@@ -47,7 +47,7 @@ start/end times come from the per-frame labels (first/last frame labelled
 `fall`, frame *k* → `(k-1)/fps` seconds), never from filenames. Rows whose
 labels are inconsistent are listed in [dataset-summary.md](dataset-summary.md).
 
-### UR Fall Detection Dataset (URFD) — external test set
+### UR Fall Detection Dataset (URFD)
 
 | Field | Value |
 | --- | --- |
@@ -61,10 +61,18 @@ labels are inconsistent are listed in [dataset-summary.md](dataset-summary.md).
 | Subjects | Not published per sequence → `subject_id = Unknown` |
 | Notes | Staged in an office/lab. Several ADL sequences include intentional lying down (lying frames present in the labels): useful hard negatives. ADL activity types are not given per sequence, so the catalogue does not name them |
 
-**Role: external (cross-dataset) test only.** No subject IDs means we cannot
-split URFD leakage-safely, so it is never used for training, calibration,
-fusion or threshold tuning. All models are trained on CAUCAFall alone and
-evaluated on URFD as a different camera, room, resolution and set of people.
+**Role (v4): training + held-out test.** Without subject IDs, URFD is split
+by sequence number in contiguous blocks: fall-21–30 and adl-31–40 form the
+test set; the remaining 50 clips form 4 cross-validation blocks (`cv_group`
+URFD-B0..B3). The same person may appear in train and test. (v3 used all 70
+clips as a pure external test; those results are kept in
+`artifacts/metrics/evaluation_urfd_all_caucafall_only.json`.)
+
+**Scene confound:** all falls are recorded in one office, while daily
+activities span a living room (adl-01–11), a dark room (12–23), the office
+(24–29 crouching; 31–35 deliberate floor activity) and a bedroom (30, 36–40).
+A model can partly learn the room instead of the motion; see
+model-evaluation.md.
 
 ## Evaluated but not used (yet)
 
@@ -107,5 +115,5 @@ the Multiple Cameras Fall Dataset (page blocked automated access).
 
 `scripts/create_splits.py` assigns whole **subjects** to train / validation /
 test (seeded, deterministic), so no person appears in more than one split.
-URFD forms a fourth split, `external` (`data/splits/external.csv`), used only
-for cross-dataset evaluation (see [model-evaluation.md](model-evaluation.md)).
+URFD clips are added to `train.csv` / `test.csv` by `scripts/build_urfd_manifest.py`
+(contiguous sequence blocks; see above). Re-run it after `create_splits.py`.

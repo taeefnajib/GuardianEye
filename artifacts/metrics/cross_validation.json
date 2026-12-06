@@ -1,120 +1,194 @@
 {
-  "generated_at": "2026-12-06T05:41:12.951072+00:00",
+  "generated_at": "2026-12-06T06:10:13.431954+00:00",
   "pose_model": "sequence",
   "video_input": "person_crop",
   "protocol": "4-fold subject-wise CV over non-test subjects; fixed 6 epochs; hard-negative weight 2.0; calibration, fusion and thresholds fitted on pooled out-of-fold scores",
   "folds": [
     [
       "S02",
-      "S06"
+      "S06",
+      "URFD-B0"
     ],
     [
       "S07",
-      "S08"
+      "S08",
+      "URFD-B1"
     ],
     [
       "S03",
-      "S10"
+      "S10",
+      "URFD-B2"
     ],
     [
       "S04",
-      "S05"
+      "S05",
+      "URFD-B3"
     ]
   ],
-  "oof_videos": 80,
+  "oof_videos": 130,
   "pose_calibration": {
-    "a": 0.3717056605853683,
+    "a": 0.37058326408593656,
     "b": 0.0
   },
-  "video_temperature": 2.0786595344543457,
+  "video_temperature": 2.0423433780670166,
   "fusion_models": {
     "hybrid_meta": {
-      "intercept": -4.179942393249261,
-      "coef_pose": 3.8981628783748725,
-      "coef_video": 4.16081419494258
+      "intercept": -4.077167027797853,
+      "coef_pose": 3.02186611262425,
+      "coef_video": 4.922644205996808
     },
     "hybrid_meta_interaction": {
-      "intercept": -4.0693495886774365,
-      "coef_pose": 3.5455941752797906,
-      "coef_video": 3.9144543086834713,
-      "coef_interaction": 0.6518353924740855
+      "intercept": -4.4012964164102755,
+      "coef_pose": 4.199341723096723,
+      "coef_video": 5.716455192071014,
+      "coef_interaction": -2.0946917466935058
     }
   },
   "oof_frame_metrics": {
     "pose": {
-      "roc_auc": 0.973944350523967,
-      "average_precision": 0.9575224011555298,
-      "coverage": 0.6731156167775886
+      "roc_auc": 0.9325573199552218,
+      "average_precision": 0.9179988399690406,
+      "coverage": 0.6381224957069261
     },
     "video": {
-      "roc_auc": 0.9665523814320671,
-      "average_precision": 0.9592648271332994,
-      "coverage": 0.8142702368054481
+      "roc_auc": 0.9657098875820859,
+      "average_precision": 0.9456621545319311,
+      "coverage": 0.7767601602747567
     }
   },
   "best_per_config": {
     "pose_only": {
       "config": "pose_only",
-      "candidate": 0.8,
-      "possible": 0.7,
-      "persistence": 0.5,
-      "precision": 0.8974358974358975,
-      "recall": 0.875,
-      "f1": 0.8860759493670887,
-      "fp": 4,
-      "hard_negative_fp": 2,
-      "latency": 1.4500000000000002
+      "candidate": 0.4,
+      "possible": 0.3,
+      "persistence": 0.25,
+      "precision": 0.8448275862068966,
+      "recall": 0.8166666666666667,
+      "f1": 0.8305084745762712,
+      "fp": 9,
+      "hard_negative_fp": 4,
+      "latency": 1.1,
+      "by_dataset": {
+        "CAUCAFall": {
+          "precision": 0.8409090909090909,
+          "recall": 0.925,
+          "f1": 0.8809523809523809,
+          "false_positive_alerts": 7
+        },
+        "URFD": {
+          "precision": 0.8571428571428571,
+          "recall": 0.6,
+          "f1": 0.7058823529411764,
+          "false_positive_alerts": 2
+        }
+      }
     },
     "video_only": {
       "config": "video_only",
       "candidate": 0.8,
       "possible": 0.7,
       "persistence": 0.25,
-      "precision": 0.8666666666666667,
-      "recall": 0.975,
-      "f1": 0.9176470588235294,
-      "fp": 6,
-      "hard_negative_fp": 5,
-      "latency": 1.1000000000000005
+      "precision": 0.8888888888888888,
+      "recall": 0.9333333333333333,
+      "f1": 0.9105691056910569,
+      "fp": 7,
+      "hard_negative_fp": 3,
+      "latency": 1.2831666666666666,
+      "by_dataset": {
+        "CAUCAFall": {
+          "precision": 0.9069767441860465,
+          "recall": 0.975,
+          "f1": 0.9397590361445783,
+          "false_positive_alerts": 4
+        },
+        "URFD": {
+          "precision": 0.85,
+          "recall": 0.85,
+          "f1": 0.85,
+          "false_positive_alerts": 3
+        }
+      }
     },
     "hybrid_weighted": {
       "config": "hybrid_weighted",
-      "candidate": 0.7,
-      "possible": 0.6,
-      "persistence": 0.5,
-      "precision": 0.9743589743589743,
-      "recall": 0.95,
-      "f1": 0.9620253164556962,
-      "fp": 1,
-      "hard_negative_fp": 1,
-      "latency": 1.25
+      "candidate": 0.6,
+      "possible": 0.5,
+      "persistence": 0.25,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
+      "fp": 6,
+      "hard_negative_fp": 3,
+      "latency": 0.9666666666666667,
+      "by_dataset": {
+        "CAUCAFall": {
+          "precision": 0.926829268292683,
+          "recall": 0.95,
+          "f1": 0.9382716049382716,
+          "false_positive_alerts": 3
+        },
+        "URFD": {
+          "precision": 0.8421052631578947,
+          "recall": 0.8,
+          "f1": 0.8205128205128205,
+          "false_positive_alerts": 3
+        }
+      }
     },
     "hybrid_meta": {
       "config": "hybrid_meta",
       "candidate": 0.8,
       "possible": 0.7,
-      "persistence": 0.5,
-      "precision": 0.9743589743589743,
-      "recall": 0.95,
-      "f1": 0.9620253164556962,
-      "fp": 1,
-      "hard_negative_fp": 1,
-      "latency": 1.275
+      "persistence": 0.25,
+      "precision": 0.9152542372881356,
+      "recall": 0.9,
+      "f1": 0.9075630252100839,
+      "fp": 5,
+      "hard_negative_fp": 2,
+      "latency": 1.1500000000000001,
+      "by_dataset": {
+        "CAUCAFall": {
+          "precision": 0.95,
+          "recall": 0.95,
+          "f1": 0.9500000000000001,
+          "false_positive_alerts": 2
+        },
+        "URFD": {
+          "precision": 0.8421052631578947,
+          "recall": 0.8,
+          "f1": 0.8205128205128205,
+          "false_positive_alerts": 3
+        }
+      }
     },
     "hybrid_meta_interaction": {
       "config": "hybrid_meta_interaction",
       "candidate": 0.8,
       "possible": 0.7,
-      "persistence": 0.5,
-      "precision": 0.9743589743589743,
-      "recall": 0.95,
-      "f1": 0.9620253164556962,
-      "fp": 1,
-      "hard_negative_fp": 1,
-      "latency": 1.275
+      "persistence": 0.25,
+      "precision": 0.9152542372881356,
+      "recall": 0.9,
+      "f1": 0.9075630252100839,
+      "fp": 5,
+      "hard_negative_fp": 2,
+      "latency": 1.1000000000000003,
+      "by_dataset": {
+        "CAUCAFall": {
+          "precision": 0.95,
+          "recall": 0.95,
+          "f1": 0.9500000000000001,
+          "false_positive_alerts": 2
+        },
+        "URFD": {
+          "precision": 0.8421052631578947,
+          "recall": 0.8,
+          "f1": 0.8205128205128205,
+          "false_positive_alerts": 3
+        }
+      }
     }
   },
-  "deployed": "hybrid_weighted",
+  "deployed": "hybrid_meta_interaction",
   "args": {
     "folds": 4,
     "epochs": 6,

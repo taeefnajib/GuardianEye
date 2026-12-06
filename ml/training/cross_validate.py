@@ -65,10 +65,17 @@ def pose_model(seed: int) -> HistGradientBoostingClassifier:
 
 
 def make_folds(manifest: pd.DataFrame, k: int, seed: int) -> list[list[str]]:
-    subjects = sorted(manifest.loc[manifest["split"] != "test", "subject_id"].unique())
+    """K folds of CV groups: CAUCAFall subjects (shuffled, seeded) plus, for
+    datasets without subject IDs, their pre-assigned blocks (``cv_group``,
+    e.g. URFD-B0..B3 -> fold 0..3)."""
+    dev = manifest[manifest["split"] != "test"]
+    subjects = sorted(dev.loc[dev["cv_group"] == "", "subject_id"].unique())
     rng = np.random.default_rng(seed)
     rng.shuffle(subjects)
-    return [sorted(subjects[i::k]) for i in range(k)]
+    folds = [sorted(subjects[i::k]) for i in range(k)]
+    for block in sorted(dev.loc[dev["cv_group"] != "", "cv_group"].unique()):
+        folds[int(block.rsplit("B", 1)[1]) % k].append(block)
+    return folds
 
 
 def frame_auc(labels: np.ndarray, scores: np.ndarray) -> dict:
@@ -119,6 +126,9 @@ def main() -> int:
     # Development data = CAUCAFall train+validation subjects. Test subjects and
     # external datasets (split "external") never enter this script.
     manifest = manifest[manifest["split"].isin(["train", "validation", "test"])].copy()
+    if "cv_group" not in manifest:
+        manifest["cv_group"] = ""
+    manifest["group"] = manifest["cv_group"].where(manifest["cv_group"] != "", manifest["subject_id"])
     folds = make_folds(manifest, args.folds, args.seed)
     print("folds:", folds)
     CV_DIR.mkdir(parents=True, exist_ok=True)
@@ -126,8 +136,8 @@ def main() -> int:
     # ---- 1-2. out-of-fold branch scores --------------------------------------------
     oof: dict[str, dict] = {}
     for k, held in enumerate(folds):
-        held_ids = manifest.loc[manifest["subject_id"].isin(held), "video_id"].tolist()
-        train_ids = manifest.loc[(manifest["split"] != "test") & ~manifest["subject_id"].isin(held),
+        held_ids = manifest.loc[(manifest["split"] != "test") & manifest["group"].isin(held), "video_id"].tolist()
+        train_ids = manifest.loc[(manifest["split"] != "test") & ~manifest["group"].isin(held),
                                  "video_id"].tolist()
         print(f"\n== fold {k}: held-out {held} ({len(held_ids)} videos), train {len(train_ids)} videos")
 
@@ -217,6 +227,17 @@ def main() -> int:
         print(f"{name:>24}: cand {b['candidate']} pers {b['persistence']} | P {b['precision']:.2f} "
               f"R {b['recall']:.2f} F1 {b['f1']:.2f} FP {b['fp']} (hard-neg FP {b['hard_negative_fp']}) "
               f"latency {b['latency']:.2f}")
+        ev = cfg.events.model_copy(update={"candidate_threshold": b["candidate"], "possible_threshold": b["possible"],
+                                           "persistence_seconds": b["persistence"]})
+        datasets = manifest.set_index("video_id")["dataset_name"]
+        b["by_dataset"] = {}
+        for ds in sorted({datasets[v] for v in oof}):
+            res = [fuse_and_detect(v, o["ts"], o["labels"], o["pose"], o["video"], fusion, ev, o["duration"])
+                   for v, o in oof.items() if datasets[v] == ds]
+            dm = event_metrics(res, manifest)
+            b["by_dataset"][ds] = {k: dm[k] for k in ("precision", "recall", "f1", "false_positive_alerts")}
+            print(f"{'':>26}{ds:>10} ({len(res)}): P {dm['precision']:.2f} R {dm['recall']:.2f} "
+                  f"F1 {dm['f1']:.2f} FP {dm['false_positive_alerts']}")
     pd.concat(sweeps).to_csv(resolve_path("artifacts/metrics/cv_threshold_sweep.csv"), index=False)
     hybrids = {k: b for k, b in best.items() if k.startswith("hybrid")}
     deployed = sorted(hybrids, key=lambda k: (-hybrids[k]["f1"], hybrids[k]["fp"], hybrids[k]["latency"]))[0]

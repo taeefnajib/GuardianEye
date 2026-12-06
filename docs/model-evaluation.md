@@ -1,10 +1,76 @@
 # Model evaluation
 
 All numbers come from `artifacts/metrics/*.json`. They are measured on
-**CAUCAFall** (training and test) and **URFD** (external test) (staged falls, one camera setup, 10 subjects). They do
+**CAUCAFall** and **URFD** (staged falls, one camera setup, 10 subjects). They do
 **not** establish real-world aged-care performance.
 
-## Current protocol (v3: skeleton sequences + person crops + external test)
+## Current protocol (v4: joint training on CAUCAFall + URFD)
+
+Same models and recipe as v3, now trained on **both datasets**:
+
+| Data | Development (CV) | Held-out test |
+| --- | --- | --- |
+| CAUCAFall | 8 subjects, 80 videos, same 4 subject folds as v2/v3 | S01, S09 (20 videos) |
+| URFD | fall-01–20 + adl-01–30 (50 clips) in 4 contiguous blocks `URFD-B0..B3`, one per fold | fall-21–30 + adl-31–40 (20 clips) |
+
+URFD publishes no subject IDs, so it is split **by sequence number in
+contiguous blocks**. The same person may appear on both sides of the split.
+Calibration, fusion and thresholds are fitted on the pooled out-of-fold
+scores of both datasets (130 videos). Deployed: logistic fusion with
+interaction term, candidate 0.8, possible 0.7, persistence 0.25 s.
+
+### Out-of-fold (130 development videos)
+
+| Configuration | CAUCAFall (80) F1 / FP | URFD (50) F1 / FP |
+| --- | --- | --- |
+| Pose only (skeleton GRU) | 0.88 / 7 | 0.71 / 2 |
+| Video only (person crop) | 0.94 / 4 | 0.85 / 3 |
+| Hybrid weighted | 0.94 / 3 | 0.82 / 3 |
+| **Hybrid meta + interaction (deployed)** | **0.95 / 2** | **0.82 / 3** |
+
+v3 (CAUCAFall-only) had CAUCAFall OOF F1 0.96 with 1 FP, so adding URFD costs
+a little on CAUCAFall.
+
+### Held-out tests
+
+| Model | CAUCAFall test (10 falls / 10 non-falls) | URFD test (10 falls / 10 non-falls) | Combined (20 / 20) |
+| --- | --- | --- | --- |
+| v3: CAUCAFall-only hybrid | 10/10 falls, **0 FP**, F1 1.00 | 2/10 falls, 8 FP, F1 0.20 | F1 0.60 |
+| **v4: joint hybrid (deployed)** | 10/10 falls, 1 FP (`s01-kneel`), F1 0.95 (CI 0.82–1.00) | **5/10 falls, 7 FP**, F1 0.45 (CI 0.13–0.67) | **F1 0.70** |
+
+v4 single-branch, CAUCAFall / URFD test F1: skeleton GRU 0.84 / 0.14; video
+0.95 / 0.45.
+
+**Findings**
+
+1. **Joint training helps on the new domain, but the URFD test set is still
+   poor.** Out-of-fold URFD F1 is 0.82, but held-out URFD is 0.45, because the
+   held-out block is much harder than the rest:
+2. **URFD has a scene confound.** Every URFD fall is recorded in one office.
+   The daily-activity clips come from several rooms: adl-01–11 a living
+   room, 12–23 a dark room, 24–29 the office (crouching), 30 and 36–40 a
+   bedroom, 31–35 the office with deliberate crawling and lying on the floor.
+   The held-out ADLs (31–40) are therefore deliberate floor activity *in the
+   fall room* plus a bedroom seen only once in training (adl-30). Six of the
+   seven URFD false alarms are adl-31–37. A model can partly "solve" the
+   training part of URFD by learning "office = fall", and this test exposes
+   that.
+3. **The `s01-kneel` false alarm returned** (peak hybrid 0.95; v3: 0.28). Its
+   onset looks like the URFD floor-crawling clips, which are labelled
+   non-fall, but URFD falls in the same office are labelled fall, so the
+   video branch learned a less specific "getting low" signal.
+
+The app runs v4. v3 is better on CAUCAFall alone, but v4 is better over both
+datasets (combined F1 0.70 vs 0.60). The v3 weights are not kept (training
+overwrites the deployed checkpoints); retraining them takes about 25 minutes
+(`git checkout 1cdd313 -- data/manifests data/splits`, then
+`cross_validate`).
+
+Next steps: a dataset whose falls and non-falls share rooms (or
+scene-balanced sampling); more scenes overall; model the "deliberately
+lowering to the floor" non-fall class explicitly.
+
+## v3: skeleton sequences + person crops + external test (CAUCAFall-only training)
 
 Same subject-wise cross-validation as v2 (4 folds of the 8 non-test
 CAUCAFall subjects, test subjects S01/S09 untouched). Three modelling changes:
@@ -122,5 +188,4 @@ these false alarms.
 .venv/Scripts/python scripts/extract_features.py
 .venv/Scripts/python -m ml.training.cross_validate --epochs 6 --hard-negative-weight 2
 .venv/Scripts/python -m ml.evaluation.evaluate --split test
-.venv/Scripts/python -m ml.evaluation.evaluate --split external   # URFD
 ```

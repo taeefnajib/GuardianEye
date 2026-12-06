@@ -10,8 +10,14 @@
   same convention as CAUCAFall. ADL sequences are non-falls; those whose labels
   contain lying frames are intentional lying down (noted, not relabelled).
 * Subject IDs are not published per sequence, so they are recorded as
-  Unknown and URFD is used only as an external (cross-dataset) test set, split
-  ``external``. It is never used for training, calibration or tuning.
+  Unknown. Splits are made by sequence number in contiguous blocks (adjacent
+  recordings are most likely the same session):
+    - test: fall-21..30 and adl-31..40 (20 clips), never used for training,
+      calibration or tuning;
+    - train: the remaining 50 clips, in 4 blocks (``cv_group`` URFD-B0..B3),
+      one block per cross-validation fold.
+  The same person may still appear in both train and test, so URFD test
+  results are likely optimistic.
 
 Usage:
     python scripts/fetch_urfd.py
@@ -87,6 +93,11 @@ def main() -> int:
         elif (g[2] == 1).any():
             notes += " Contains intentional lying down (dataset labels show lying frames)."
         num = seq.split("-")[1]
+        idx = int(num)
+        if is_fall:
+            split, block = ("test", "") if idx >= 21 else ("train", f"URFD-B{(idx - 1) // 5}")
+        else:
+            split, block = ("test", "") if idx >= 31 else ("train", f"URFD-B{min(3, (idx - 1) // 8)}")
         rows.append({
             "video_id": vid,
             "title": f"URFD {'fall' if is_fall else 'daily activity'} {num}",
@@ -111,15 +122,22 @@ def main() -> int:
             "annotated_fall_end_seconds": end,
             "labelled_frames": str(n),
             "fall_frames": str(int((g[2] >= 0).sum())) if is_fall else "0",
-            "split": "external",
+            "split": split,
+            "cv_group": block,
             "notes": notes,
         })
-    out = pd.concat([manifest, pd.DataFrame(rows)], ignore_index=True)
+    out = pd.concat([manifest, pd.DataFrame(rows)], ignore_index=True).fillna("")
     out.to_csv(manifest_path, index=False)
-    ext = pd.DataFrame({"video_id": [r["video_id"] for r in rows]})
-    ext.to_csv(resolve_path("data/splits/external.csv"), index=False)
-    print(f"added {len(rows)} URFD videos ({sum(r['activity_label'] == 'Fall' for r in rows)} falls); "
-          f"wrote data/splits/external.csv")
+    cols = ["video_id", "dataset_name", "subject_id", "activity_label"]
+    for split in ("train", "test"):
+        path = resolve_path(f"data/splits/{split}.csv")
+        existing = pd.read_csv(path, dtype=str, keep_default_na=False)
+        existing = existing[existing["dataset_name"] != "URFD"]
+        new = out.loc[(out["dataset_name"] == "URFD") & (out["split"] == split), cols]
+        pd.concat([existing, new], ignore_index=True).to_csv(path, index=False)
+    resolve_path("data/splits/external.csv").unlink(missing_ok=True)
+    n_test = sum(r["split"] == "test" for r in rows)
+    print(f"added {len(rows)} URFD videos: {len(rows) - n_test} train (4 CV blocks), {n_test} test")
     return 0
 
 

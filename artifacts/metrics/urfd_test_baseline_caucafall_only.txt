@@ -1,0 +1,4 @@
+pose_only_heuristic  falls 0/10 FP 1 P 0.00 R 0.00 F1 0.00
+pose_only_sequence   falls 0/10 FP 0 P 0.00 R 0.00 F1 0.00
+video_only           falls 5/10 FP 10 P 0.33 R 0.50 F1 0.40
+hybrid_weighted      falls 2/10 FP 8 P 0.20 R 0.20 F1 0.20

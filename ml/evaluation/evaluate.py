@@ -192,6 +192,19 @@ def main() -> int:
         }
         print(f"{name:>22}: P {em['precision']:.2f} R {em['recall']:.2f} F1 {em['f1']:.2f} "
               f"FP {em['false_positive_alerts']} latency {em['latency_seconds_median']}")
+        datasets = manifest.set_index("video_id").loc[ids, "dataset_name"]
+        if datasets.nunique() > 1:
+            report["results"][name]["by_dataset"] = {}
+            for ds in sorted(datasets.unique()):
+                sub = [r for r in results if datasets[r.video_id] == ds]
+                dm = event_metrics(sub, manifest)
+                report["results"][name]["by_dataset"][ds] = {
+                    "event": dm,
+                    "event_ci95": bootstrap_ci(sub, manifest, args.bootstrap) if args.bootstrap else None,
+                    "frame_hybrid": frame_metrics(sub, "hybrid"),
+                }
+                print(f"{'':>24}{ds:>10} ({len(sub)}): P {dm['precision']:.2f} R {dm['recall']:.2f} "
+                      f"F1 {dm['f1']:.2f} FP {dm['false_positive_alerts']}")
 
     out = resolve_path(f"artifacts/metrics/evaluation_{args.split}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
