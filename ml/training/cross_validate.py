@@ -45,7 +45,9 @@ from ml.evaluation.replay import branch_scores, fuse_and_detect
 from ml.models.calibrated import SigmoidCalibrated, logit
 from ml.training.train_pose_classifier import window_dataset
 from ml.training.train_skeleton import save_skeleton_checkpoint, train_skeleton
-from ml.training.train_video_classifier import fit_temperature, save_checkpoint, train_model
+from ml.training.train_video_classifier import (
+    HARD_NEGATIVE_CLASSES, fit_temperature, save_checkpoint, train_model,
+)
 from services.inference.config import DEFAULT_CONFIG_PATH, get_config, resolve_device, resolve_path
 from services.inference.features import WINDOW_FEATURE_NAMES
 from services.inference.fusion import ScoreFusion
@@ -98,7 +100,7 @@ def sweep(name: str, fusion: ScoreFusion, oof: dict, manifest: pd.DataFrame, eve
         m = event_metrics(res, manifest)
         hard_fp = sum(p["false_positives"] for p in m["per_video"]
                       if manifest.set_index("video_id").loc[p["video_id"], "activity_class"]
-                      in ("Kneel", "Pick up object", "Sit down"))
+                      in HARD_NEGATIVE_CLASSES)
         rows.append({"config": name, "candidate": cand, "possible": round(cand - 0.1, 3), "persistence": pers,
                      "precision": m["precision"], "recall": m["recall"], "f1": m["f1"],
                      "fp": m["false_positive_alerts"], "hard_negative_fp": hard_fp,
@@ -117,6 +119,8 @@ def main() -> int:
                         help="sequence = skeleton GRU; hgb = gradient boosting on window features")
     parser.add_argument("--video-input", choices=["person_crop", "full"], default="person_crop")
     parser.add_argument("--skeleton-epochs", type=int, default=30)
+    parser.add_argument("--datasets", nargs="+", default=None,
+                        help="Restrict development data to these dataset_name values (default: all)")
     parser.add_argument("--no-write", action="store_true", help="Do not update runtime checkpoints/config")
     args = parser.parse_args()
 
@@ -126,6 +130,8 @@ def main() -> int:
     # Development data = CAUCAFall train+validation subjects. Test subjects and
     # external datasets (split "external") never enter this script.
     manifest = manifest[manifest["split"].isin(["train", "validation", "test"])].copy()
+    if args.datasets:
+        manifest = manifest[manifest["dataset_name"].isin(args.datasets)].copy()
     if "cv_group" not in manifest:
         manifest["cv_group"] = ""
     manifest["group"] = manifest["cv_group"].where(manifest["cv_group"] != "", manifest["subject_id"])

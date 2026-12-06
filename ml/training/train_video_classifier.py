@@ -40,7 +40,10 @@ from ml.models.cnn_lstm import IMAGENET_MEAN, IMAGENET_STD, CnnLstmClassifier
 from services.inference.config import get_config, resolve_device, resolve_path
 from services.inference.video_branch import DEFAULT_CROP
 
-HARD_NEGATIVE_CLASSES = frozenset({"Kneel", "Pick up object", "Sit down"})
+# Non-falls that resemble falls. CAUCAFall activity names, plus URFD daily
+# activities whose dataset labels contain low-posture frames.
+HARD_NEGATIVE_CLASSES = frozenset({"Kneel", "Pick up object", "Sit down",
+                                   "Daily activity with low posture (dataset labels)"})
 
 
 def clip_label(labels: np.ndarray, end: int, length: int) -> int:

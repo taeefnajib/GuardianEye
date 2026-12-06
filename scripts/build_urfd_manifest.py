@@ -43,6 +43,7 @@ OUT = Path("processed/mp4")
 SOURCE_URL = "https://fenix.ur.edu.pl/~mkepski/ds/uf.html"
 LICENCE = "CC BY-NC-SA 4.0"
 FPS = 30.0
+LOW_POSTURE_CLASS = "Daily activity with low posture (dataset labels)"
 
 
 def transcode_rgb_half(src: Path, dst: Path) -> None:
@@ -90,8 +91,10 @@ def main() -> int:
         if is_fall:
             first = int(g.loc[g[2] == 0, 1].min())
             start, end = f"{(first - 1) / FPS:.3f}", f"{meta.duration_seconds:.3f}"
-        elif (g[2] == 1).any():
-            notes += " Contains intentional lying down (dataset labels show lying frames)."
+        low_posture = (not is_fall) and bool((g[2] >= 0).any())
+        if low_posture:
+            notes += (" Daily activity that includes low-posture frames in the dataset labels"
+                      " (e.g. lying or crouching on purpose): treated as a hard negative in training.")
         num = seq.split("-")[1]
         idx = int(num)
         if is_fall:
@@ -108,7 +111,8 @@ def main() -> int:
             "source_url": SOURCE_URL,
             "licence": LICENCE,
             "activity_label": "Fall" if is_fall else "Non-fall",
-            "activity_class": "Fall (type not specified)" if is_fall else "Daily activity (type not specified)",
+            "activity_class": "Fall (type not specified)" if is_fall else (
+                LOW_POSTURE_CLASS if low_posture else "Daily activity (type not specified)"),
             "subject_id": "Unknown",
             "recording_id": seq,
             "camera_view": "Kinect camera 0, parallel to the floor (dataset)",

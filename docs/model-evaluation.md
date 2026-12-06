@@ -4,7 +4,7 @@ All numbers come from `artifacts/metrics/*.json`. They are measured on
 **CAUCAFall** and **URFD** (staged falls, one camera setup, 10 subjects). They do
 **not** establish real-world aged-care performance.
 
-## Current protocol (v4: joint training on CAUCAFall + URFD)
+## Joint training on CAUCAFall + URFD (v4, not deployed)
 
 Same models and recipe as v3, now trained on **both datasets**:
 
@@ -60,11 +60,29 @@ v4 single-branch, CAUCAFall / URFD test F1: skeleton GRU 0.84 / 0.14; video
    non-fall, but URFD falls in the same office are labelled fall, so the
    video branch learned a less specific "getting low" signal.
 
-The app runs v4. v3 is better on CAUCAFall alone, but v4 is better over both
-datasets (combined F1 0.70 vs 0.60). The v3 weights are not kept (training
-overwrites the deployed checkpoints); retraining them takes about 25 minutes
-(`git checkout 1cdd313 -- data/manifests data/splits`, then
-`cross_validate`).
+**v4b: URFD low-posture hard negatives.** The 16 URFD daily-activity clips
+whose dataset labels contain lying or falling-pose frames (6 of them in the
+training pool) were added to the hard-negative class (weight ×2). No
+improvement: OOF hybrid CAUCAFall F1 0.94 / URFD 0.82; test CAUCAFall 10/10
+falls with 1 FP (`s01-kneel` still alerts), URFD 5/10 falls with 7 FP.
+
+### Deployed model: CAUCAFall-only (v3 recipe)
+
+The `s01-kneel` false alarm was reported twice in the demo, so the app runs
+the CAUCAFall-only recipe:
+`cross_validate --epochs 6 --hard-negative-weight 2 --datasets CAUCAFall`.
+Retraining reproduced v3's out-of-fold results exactly (hybrid weighted,
+F1 0.96, 1 FP). Held-out:
+
+| | CAUCAFall test | URFD test (20 clips) |
+| --- | --- | --- |
+| **Deployed (CAUCAFall-only)** | 10/10 falls, **0 FP**, F1 1.00 | 2/10 falls, 8 FP, F1 0.20 |
+| v4 joint (not deployed) | 10/10 falls, 1 FP (kneel), F1 0.95 | 5/10 falls, 7 FP, F1 0.45 |
+
+This choice favours the CAUCAFall demo clips over generalisation. Neither
+model is usable on URFD's rooms. In the live app: `s01-kneel` peaks at 0.28,
+`s09-pick-up-object` 0.24, `s01-sit-down` 0.36 (threshold 0.7); the subject-1
+backward fall and subject-9 forward fall alert at 4.4 s and 3.9 s.
 
 Next steps: a dataset whose falls and non-falls share rooms (or
 scene-balanced sampling); more scenes overall; model the "deliberately
