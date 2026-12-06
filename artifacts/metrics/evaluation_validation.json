@@ -1,0 +1,985 @@
+{
+  "split": "validation",
+  "videos": 20,
+  "generated_at": "2026-12-06T03:43:14.688199+00:00",
+  "config_fingerprint": "ee97681b5bd0",
+  "events_config": {
+    "possible_threshold": 0.6,
+    "candidate_threshold": 0.7,
+    "persistence_seconds": 0.75,
+    "release_seconds": 0.75,
+    "cooldown_seconds": 8.0
+  },
+  "pose_scorer": "learned",
+  "video_classifier": "cnn_lstm-mobilenet_v3_small-202612060336",
+  "tolerance_seconds": {
+    "pre": 1.0,
+    "post": 3.0
+  },
+  "results": {
+    "pose_only_heuristic": {
+      "event": {
+        "precision": 1.0,
+        "recall": 0.3,
+        "f1": 0.4615384615384615,
+        "true_positives": 3,
+        "false_negatives": 7,
+        "false_positive_alerts": 0,
+        "confusion_matrix_videos": {
+          "fall_detected": 3,
+          "fall_missed": 7,
+          "nonfall_alerted": 0,
+          "nonfall_clear": 10
+        },
+        "false_positives_per_video_hour": 0.0,
+        "video_hours": 0.049277777777777775,
+        "latency_seconds_mean": 5.133333333333334,
+        "latency_seconds_median": 6.550000000000001,
+        "per_video": [
+          {
+            "video_id": "caucafall-s02-fall-backwards",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-forward",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-left",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-right",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-sitting",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-hop",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-kneel",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-pick-up-object",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-sit-down",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-walk",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-backwards",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-forward",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-left",
+            "label": "Fall",
+            "alerts": [
+              9.4
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-right",
+            "label": "Fall",
+            "alerts": [
+              10.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-sitting",
+            "label": "Fall",
+            "alerts": [
+              5.65
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-hop",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-kneel",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-pick-up-object",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-sit-down",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-walk",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          }
+        ]
+      },
+      "event_ci95": null,
+      "frame_hybrid": {
+        "coverage": 0.8887343532684284,
+        "roc_auc": 0.9246904393380164,
+        "average_precision": 0.8089888376398343
+      },
+      "frame_pose": {
+        "coverage": 0.8887343532684284,
+        "roc_auc": 0.9246904393380164,
+        "average_precision": 0.8089888376398343
+      },
+      "frame_video": {
+        "coverage": 0.0
+      }
+    },
+    "pose_only_learned": {
+      "event": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.888888888888889,
+        "true_positives": 8,
+        "false_negatives": 2,
+        "false_positive_alerts": 0,
+        "confusion_matrix_videos": {
+          "fall_detected": 8,
+          "fall_missed": 2,
+          "nonfall_alerted": 0,
+          "nonfall_clear": 10
+        },
+        "false_positives_per_video_hour": 0.0,
+        "video_hours": 0.049277777777777775,
+        "latency_seconds_mean": 1.76875,
+        "latency_seconds_median": 1.2750000000000001,
+        "per_video": [
+          {
+            "video_id": "caucafall-s02-fall-backwards",
+            "label": "Fall",
+            "alerts": [
+              5.25
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-forward",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-left",
+            "label": "Fall",
+            "alerts": [
+              3.0
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-right",
+            "label": "Fall",
+            "alerts": [
+              3.65
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-sitting",
+            "label": "Fall",
+            "alerts": [
+              4.75
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-hop",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-kneel",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-pick-up-object",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-sit-down",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-walk",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-backwards",
+            "label": "Fall",
+            "alerts": [
+              8.4
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-forward",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-left",
+            "label": "Fall",
+            "alerts": [
+              3.65
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-right",
+            "label": "Fall",
+            "alerts": [
+              3.75
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-sitting",
+            "label": "Fall",
+            "alerts": [
+              5.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-hop",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-kneel",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-pick-up-object",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-sit-down",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-walk",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          }
+        ]
+      },
+      "event_ci95": null,
+      "frame_hybrid": {
+        "coverage": 0.8887343532684284,
+        "roc_auc": 0.9500208358137874,
+        "average_precision": 0.9304446915184477
+      },
+      "frame_pose": {
+        "coverage": 0.8887343532684284,
+        "roc_auc": 0.9500208358137874,
+        "average_precision": 0.9304446915184477
+      },
+      "frame_video": {
+        "coverage": 0.7913769123783032,
+        "roc_auc": 0.9472598973607039,
+        "average_precision": 0.9305368473096398
+      }
+    },
+    "video_only": {
+      "event": {
+        "precision": 0.8181818181818182,
+        "recall": 0.9,
+        "f1": 0.8571428571428572,
+        "true_positives": 9,
+        "false_negatives": 1,
+        "false_positive_alerts": 2,
+        "confusion_matrix_videos": {
+          "fall_detected": 9,
+          "fall_missed": 1,
+          "nonfall_alerted": 2,
+          "nonfall_clear": 8
+        },
+        "false_positives_per_video_hour": 40.58624577226607,
+        "video_hours": 0.049277777777777775,
+        "latency_seconds_mean": 1.688888888888889,
+        "latency_seconds_median": 1.7000000000000002,
+        "per_video": [
+          {
+            "video_id": "caucafall-s02-fall-backwards",
+            "label": "Fall",
+            "alerts": [
+              5.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-forward",
+            "label": "Fall",
+            "alerts": [
+              2.65
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-left",
+            "label": "Fall",
+            "alerts": [
+              3.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-right",
+            "label": "Fall",
+            "alerts": [
+              3.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-sitting",
+            "label": "Fall",
+            "alerts": [
+              5.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-hop",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-kneel",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-pick-up-object",
+            "label": "Non-fall",
+            "alerts": [
+              4.15
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "caucafall-s02-sit-down",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-walk",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-backwards",
+            "label": "Fall",
+            "alerts": [
+              5.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-forward",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-left",
+            "label": "Fall",
+            "alerts": [
+              4.65
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-right",
+            "label": "Fall",
+            "alerts": [
+              4.65
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-sitting",
+            "label": "Fall",
+            "alerts": [
+              6.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-hop",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-kneel",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-pick-up-object",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-sit-down",
+            "label": "Non-fall",
+            "alerts": [
+              7.65
+            ],
+            "detected": null,
+            "false_positives": 1
+          },
+          {
+            "video_id": "caucafall-s08-walk",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          }
+        ]
+      },
+      "event_ci95": null,
+      "frame_hybrid": {
+        "coverage": 0.7913769123783032,
+        "roc_auc": 0.9472598973607039,
+        "average_precision": 0.9305368473096398
+      },
+      "frame_pose": {
+        "coverage": 0.8887343532684284,
+        "roc_auc": 0.9500208358137874,
+        "average_precision": 0.9304446915184477
+      },
+      "frame_video": {
+        "coverage": 0.7913769123783032,
+        "roc_auc": 0.9472598973607039,
+        "average_precision": 0.9305368473096398
+      }
+    },
+    "hybrid_weighted": {
+      "event": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.888888888888889,
+        "true_positives": 8,
+        "false_negatives": 2,
+        "false_positive_alerts": 0,
+        "confusion_matrix_videos": {
+          "fall_detected": 8,
+          "fall_missed": 2,
+          "nonfall_alerted": 0,
+          "nonfall_clear": 10
+        },
+        "false_positives_per_video_hour": 0.0,
+        "video_hours": 0.049277777777777775,
+        "latency_seconds_mean": 1.3812500000000003,
+        "latency_seconds_median": 1.35,
+        "per_video": [
+          {
+            "video_id": "caucafall-s02-fall-backwards",
+            "label": "Fall",
+            "alerts": [
+              5.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-forward",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-left",
+            "label": "Fall",
+            "alerts": [
+              3.0
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-right",
+            "label": "Fall",
+            "alerts": [
+              2.5
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-sitting",
+            "label": "Fall",
+            "alerts": [
+              4.75
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-hop",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-kneel",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-pick-up-object",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-sit-down",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-walk",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-backwards",
+            "label": "Fall",
+            "alerts": [
+              5.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-forward",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-left",
+            "label": "Fall",
+            "alerts": [
+              4.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-right",
+            "label": "Fall",
+            "alerts": [
+              4.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-sitting",
+            "label": "Fall",
+            "alerts": [
+              5.65
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-hop",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-kneel",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-pick-up-object",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-sit-down",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-walk",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          }
+        ]
+      },
+      "event_ci95": null,
+      "frame_hybrid": {
+        "coverage": 0.9958275382475661,
+        "roc_auc": 0.9736311074546369,
+        "average_precision": 0.9491358656928768
+      },
+      "frame_pose": {
+        "coverage": 0.8887343532684284,
+        "roc_auc": 0.9500208358137874,
+        "average_precision": 0.9304446915184477
+      },
+      "frame_video": {
+        "coverage": 0.7913769123783032,
+        "roc_auc": 0.9472598973607039,
+        "average_precision": 0.9305368473096398
+      }
+    },
+    "hybrid_meta": {
+      "event": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.888888888888889,
+        "true_positives": 8,
+        "false_negatives": 2,
+        "false_positive_alerts": 0,
+        "confusion_matrix_videos": {
+          "fall_detected": 8,
+          "fall_missed": 2,
+          "nonfall_alerted": 0,
+          "nonfall_clear": 10
+        },
+        "false_positives_per_video_hour": 0.0,
+        "video_hours": 0.049277777777777775,
+        "latency_seconds_mean": 1.2062500000000003,
+        "latency_seconds_median": 1.0000000000000002,
+        "per_video": [
+          {
+            "video_id": "caucafall-s02-fall-backwards",
+            "label": "Fall",
+            "alerts": [
+              5.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-forward",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-left",
+            "label": "Fall",
+            "alerts": [
+              3.0
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-right",
+            "label": "Fall",
+            "alerts": [
+              2.5
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-fall-sitting",
+            "label": "Fall",
+            "alerts": [
+              4.75
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-hop",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-kneel",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-pick-up-object",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-sit-down",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s02-walk",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-backwards",
+            "label": "Fall",
+            "alerts": [
+              5.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-forward",
+            "label": "Fall",
+            "alerts": [],
+            "detected": false,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-left",
+            "label": "Fall",
+            "alerts": [
+              3.65
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-right",
+            "label": "Fall",
+            "alerts": [
+              3.75
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-fall-sitting",
+            "label": "Fall",
+            "alerts": [
+              5.15
+            ],
+            "detected": true,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-hop",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-kneel",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-pick-up-object",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-sit-down",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          },
+          {
+            "video_id": "caucafall-s08-walk",
+            "label": "Non-fall",
+            "alerts": [],
+            "detected": null,
+            "false_positives": 0
+          }
+        ]
+      },
+      "event_ci95": null,
+      "frame_hybrid": {
+        "coverage": 0.9958275382475661,
+        "roc_auc": 0.9773150052561818,
+        "average_precision": 0.9560181662844278
+      },
+      "frame_pose": {
+        "coverage": 0.8887343532684284,
+        "roc_auc": 0.9500208358137874,
+        "average_precision": 0.9304446915184477
+      },
+      "frame_video": {
+        "coverage": 0.7913769123783032,
+        "roc_auc": 0.9472598973607039,
+        "average_precision": 0.9305368473096398
+      }
+    }
+  }
+}

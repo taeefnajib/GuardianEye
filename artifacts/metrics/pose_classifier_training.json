@@ -1,0 +1,23 @@
+{
+  "version": "pose_hgb-202612060329",
+  "config_fingerprint": "ea59db56dc49",
+  "train": {
+    "windows": 4251,
+    "positives": 1236
+  },
+  "validation_raw": {
+    "n": 1278,
+    "positives": 370,
+    "f1@0.5": 0.8599167822468793,
+    "roc_auc": 0.9500208358137874,
+    "average_precision": 0.9304446915184477
+  },
+  "validation_calibrated": {
+    "n": 1278,
+    "positives": 370,
+    "f1@0.5": 0.8706896551724138,
+    "roc_auc": 0.9500208358137874,
+    "average_precision": 0.9304446915184477
+  },
+  "note": "Calibration fitted on the validation split; report test metrics via ml.evaluation.evaluate."
+}

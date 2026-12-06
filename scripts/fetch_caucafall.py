@@ -57,7 +57,7 @@ class HttpRangeFile(io.RawIOBase):
         return self._resolved
 
     def _get(self, start: int, end: int) -> bytes:
-        for attempt in range(6):
+        for attempt in range(10):
             try:
                 req = urllib.request.Request(
                     self._target(), headers={"User-Agent": USER_AGENT, "Range": f"bytes={start}-{end}"}
@@ -69,7 +69,7 @@ class HttpRangeFile(io.RawIOBase):
                 return data
             except Exception as exc:  # noqa: BLE001 - retry on any transport error
                 self._resolved = None
-                wait = 2 ** attempt
+                wait = min(30, 2 ** attempt)
                 print(f"  range request failed ({exc}); retrying in {wait}s", file=sys.stderr)
                 time.sleep(wait)
         raise OSError(f"Failed to fetch bytes {start}-{end}")

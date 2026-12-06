@@ -56,7 +56,7 @@ COLUMNS = [
 def parse_caucafall_labels(folder: Path) -> tuple[dict[int, int], list[str]]:
     classes_file = folder / "classes.txt"
     classes = [c.strip() for c in classes_file.read_text().splitlines() if c.strip()] if classes_file.exists() else []
-    if classes and classes != ["nofall", "fall"]:
+    if classes and classes != ["nofall", "fall"][: len(classes)]:
         raise ValueError(f"Unexpected classes {classes} in {folder}")
     labels: dict[int, int] = {}
     for txt in folder.glob("*.txt"):

@@ -158,7 +158,7 @@ export function CameraPanel({
       }`}
       aria-label="Camera panel"
     >
-      <div className="relative aspect-video w-full bg-black">
+      <div className="relative aspect-video max-h-[58vh] w-full bg-black">
         {video?.media_url ? (
           <video
             key={video.video_id}

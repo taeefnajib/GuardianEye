@@ -125,7 +125,12 @@ class VideoCatalogue:
         return CatalogueEntry(summary, path if available else None)
 
     def list(self) -> list[VideoSummary]:
-        return [e.summary for e in sorted(self._entries.values(), key=lambda e: e.summary.title)]
+        # Held-out clips first: demoing on training subjects overstates performance.
+        order = {"test": 0, "validation": 1, "train": 2}
+        return [e.summary for e in sorted(
+            self._entries.values(),
+            key=lambda e: (order.get(e.summary.split, 3), e.summary.activity_label.value, e.summary.title),
+        )]
 
     def get(self, video_id: str) -> CatalogueEntry | None:
         return self._entries.get(video_id)

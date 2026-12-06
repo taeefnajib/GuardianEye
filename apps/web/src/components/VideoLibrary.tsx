@@ -70,10 +70,8 @@ export function VideoLibrary({ videos, selectedId, onSelect, loading, error }: P
                     </span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-ink-100">{v.title}</div>
-                    <div className="mt-0.5 truncate text-xs text-ink-400">
-                      {v.dataset_name} · subject {v.subject_id}
-                    </div>
+                    <div className="line-clamp-2 text-sm font-medium leading-snug text-ink-100" title={v.title}>{v.title}</div>
+                    <div className="mt-0.5 truncate text-xs text-ink-400">{v.dataset_name}</div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <LabelBadge label={v.activity_label} />
                       <span className="text-[10px] uppercase tracking-wide text-ink-400">{v.split} split</span>
