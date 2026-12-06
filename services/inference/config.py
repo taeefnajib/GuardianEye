@@ -59,6 +59,11 @@ class VideoClassifierConfig(BaseModel):
     stride_frames: int = Field(4, ge=1)
     device: str = "auto"
 
+    @property
+    def sample_fps(self) -> float:
+        """Frame rate the classifier consumes (decimated from the sampling rate)."""
+        return self.clip_length / self.clip_seconds
+
 
 class FusionConfig(BaseModel):
     pose_weight: float = Field(0.45, ge=0)

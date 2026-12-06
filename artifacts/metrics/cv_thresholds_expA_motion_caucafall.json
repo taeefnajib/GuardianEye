@@ -1,0 +1,102 @@
+{
+  "pose_only": {
+    "config": "pose_only",
+    "candidate": 0.8,
+    "possible": 0.7,
+    "persistence": 0.25,
+    "precision": 0.8536585365853658,
+    "recall": 0.875,
+    "f1": 0.8641975308641976,
+    "fp": 6,
+    "hard_negative_fp": 4,
+    "latency": 1.3000000000000003,
+    "by_dataset": {
+      "CAUCAFall": {
+        "precision": 0.8536585365853658,
+        "recall": 0.875,
+        "f1": 0.8641975308641976,
+        "false_positive_alerts": 6
+      }
+    }
+  },
+  "video_only": {
+    "config": "video_only",
+    "candidate": 0.5,
+    "possible": 0.4,
+    "persistence": 0.25,
+    "precision": 0.8888888888888888,
+    "recall": 1.0,
+    "f1": 0.9411764705882353,
+    "fp": 5,
+    "hard_negative_fp": 4,
+    "latency": 0.9500000000000002,
+    "by_dataset": {
+      "CAUCAFall": {
+        "precision": 0.8888888888888888,
+        "recall": 1.0,
+        "f1": 0.9411764705882353,
+        "false_positive_alerts": 5
+      }
+    }
+  },
+  "hybrid_weighted": {
+    "config": "hybrid_weighted",
+    "candidate": 0.7,
+    "possible": 0.6,
+    "persistence": 0.25,
+    "precision": 0.9512195121951219,
+    "recall": 0.975,
+    "f1": 0.9629629629629629,
+    "fp": 2,
+    "hard_negative_fp": 2,
+    "latency": 1.0,
+    "by_dataset": {
+      "CAUCAFall": {
+        "precision": 0.9512195121951219,
+        "recall": 0.975,
+        "f1": 0.9629629629629629,
+        "false_positive_alerts": 2
+      }
+    }
+  },
+  "hybrid_meta": {
+    "config": "hybrid_meta",
+    "candidate": 0.8,
+    "possible": 0.7,
+    "persistence": 0.25,
+    "precision": 0.9512195121951219,
+    "recall": 0.975,
+    "f1": 0.9629629629629629,
+    "fp": 2,
+    "hard_negative_fp": 2,
+    "latency": 0.9500000000000002,
+    "by_dataset": {
+      "CAUCAFall": {
+        "precision": 0.9512195121951219,
+        "recall": 0.975,
+        "f1": 0.9629629629629629,
+        "false_positive_alerts": 2
+      }
+    }
+  },
+  "hybrid_meta_interaction": {
+    "config": "hybrid_meta_interaction",
+    "candidate": 0.8,
+    "possible": 0.7,
+    "persistence": 0.25,
+    "precision": 0.9512195121951219,
+    "recall": 0.975,
+    "f1": 0.9629629629629629,
+    "fp": 2,
+    "hard_negative_fp": 2,
+    "latency": 0.9500000000000002,
+    "by_dataset": {
+      "CAUCAFall": {
+        "precision": 0.9512195121951219,
+        "recall": 0.975,
+        "f1": 0.9629629629629629,
+        "false_positive_alerts": 2
+      }
+    }
+  }
+}

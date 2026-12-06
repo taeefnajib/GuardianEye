@@ -4,6 +4,75 @@ All numbers come from `artifacts/metrics/*.json`. They are measured on
 **CAUCAFall** and **URFD** (staged falls, one camera setup, 10 subjects). They do
 **not** establish real-world aged-care performance.
 
+## Current deployed model (v5: sharper motion + three datasets)
+
+**Why:** the deployed model alerted when someone deliberately lay down on a
+bed (e.g. URFD daily activity 10). Two changes:
+
+1. **Sharper motion.** Pose at 16 fps (was 8; the video classifier still
+   takes 8 fps, decimated by the same rule in training and live). A causal
+   One-Euro filter on keypoints (smooths jitter, keeps fast motion).
+   Explicit hip and shoulder velocity inputs. A 3 s skeleton window
+   (sit, pause, recline), scored from 1 s with left padding. Pose costs
+   14–17 ms per frame on an RTX 3060, so analysis is still faster than real
+   time. A unit test checks that live and training sequences are identical.
+2. **A third dataset: GMDCSA-24** (CC BY 4.0, 4 subjects, 159 clips),
+   which has labelled deliberate lying on a bed. "Lie down on bed" is a
+   hard-negative class. Subject 4 is the held-out test.
+
+Development = 253 videos (CAUCAFall 80, GMDCSA-24 123, URFD 50) in 4
+grouped folds; the deployed fusion is logistic meta (candidate 0.8, possible
+0.7, persistence 0.25 s).
+
+**Ablation, CAUCAFall only (experiment A, out-of-fold):** hybrid F1 0.96 with
+2 FPs (baseline 0.96 with 1) and median latency 1.00 s (baseline 1.25 s).
+Sharper motion alone is neutral on CAUCAFall, which has no deliberate
+lying to learn from.
+
+### Out-of-fold (v5, deployed configuration)
+
+| Dataset | Hybrid meta P / R / F1 | FP alerts |
+| --- | --- | --- |
+| CAUCAFall (80) | 1.00 / 0.93 / 0.96 | 0 |
+| GMDCSA-24 (123) | 0.83 / 0.87 / 0.85 | 11 |
+| URFD (50) | 0.78 / 0.90 / 0.84 | 5 |
+
+### Held-out tests (v5)
+
+| Test set | Falls detected | Non-falls alerted | F1 |
+| --- | --- | --- | --- |
+| CAUCAFall S01/S09 | 10 / 10 | **0 / 10** | 1.00 |
+| GMDCSA-24 Subject 4 | 16 / 16 | 5 / 20 | 0.86 |
+| URFD fall-21–30 / adl-31–40 | 7 / 10 | 7 / 10 | 0.58 |
+| **Combined** | 33 / 36 | 12 / 40 | **0.81** |
+
+Previously deployed baseline on the same CAUCAFall and URFD tests:
+CAUCAFall 10/10 falls with 0 FP; URFD 2/10 falls with 8 FP. It was never
+evaluated on GMDCSA-24, and comparing it now is not straightforward: it was
+built for 8 fps input, and the cache is now 16 fps.
+
+**Deployment rule (fixed before results):** a new model replaces the baseline
+only if the CAUCAFall test stays at 10/10 falls with 0 false alarms; among
+those that pass, the best combined F1 wins. v5 passes.
+
+**Remaining false alarms (GMDCSA-24 Subject 4):**
+- 2 of 4 lying-on-bed clips: adl-10, lying down with the lights off, and
+  adl-15. adl-16 and adl-08 are quiet.
+- 3 push-up exercise clips (adl-05–07, three views). Exercising on the floor
+  looks like a fall to both branches.
+
+All 4 pick-up clips and sitting on the floor are quiet. URFD false alarms are
+still adl-31–37 (deliberate floor activity in the URFD fall room).
+
+**Live check (API, v5):** URFD adl-10 peak 0.16 (baseline alerted; note that
+this clip is in v5's training pool). `s01-kneel` peaks at 0.66, under the 0.8
+threshold but closer than the baseline's 0.28. Pick-up 0.15, sit-down 0.42.
+Falls alert at 3.7–4.4 s.
+
+**Restore the baseline:** `git checkout baseline-caucafall-only`, copy the
+weights back from `artifacts/checkpoints/backup-baseline-caucafall-only/`,
+and set `sampling.target_fps: 8` (included in the backed-up config).
+
 ## Joint training on CAUCAFall + URFD (v4, not deployed)
 
 Same models and recipe as v3, now trained on **both datasets**:
@@ -66,10 +135,10 @@ training pool) were added to the hard-negative class (weight ×2). No
 improvement: OOF hybrid CAUCAFall F1 0.94 / URFD 0.82; test CAUCAFall 10/10
 falls with 1 FP (`s01-kneel` still alerts), URFD 5/10 falls with 7 FP.
 
-### Deployed model: CAUCAFall-only (v3 recipe)
+### Baseline (deployed until v5): CAUCAFall-only (v3 recipe)
 
-The `s01-kneel` false alarm was reported twice in the demo, so the app runs
-the CAUCAFall-only recipe:
+The `s01-kneel` false alarm was reported twice in the demo, so the app ran
+the CAUCAFall-only recipe until v5:
 `cross_validate --epochs 6 --hard-negative-weight 2 --datasets CAUCAFall`.
 Retraining reproduced v3's out-of-fold results exactly (hybrid weighted,
 F1 0.96, 1 FP). Held-out:

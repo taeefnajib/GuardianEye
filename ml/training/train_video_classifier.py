@@ -38,12 +38,12 @@ from torch.utils.data import DataLoader, Dataset
 from ml.datasets.cache import load_cache
 from ml.models.cnn_lstm import IMAGENET_MEAN, IMAGENET_STD, CnnLstmClassifier
 from services.inference.config import get_config, resolve_device, resolve_path
-from services.inference.video_branch import DEFAULT_CROP
+from services.inference.video_branch import DEFAULT_CROP, decimate_indices
 
 # Non-falls that resemble falls. CAUCAFall activity names, plus URFD daily
 # activities whose dataset labels contain low-posture frames.
 HARD_NEGATIVE_CLASSES = frozenset({"Kneel", "Pick up object", "Sit down",
-                                   "Daily activity with low posture (dataset labels)"})
+                                   "Daily activity with low posture (dataset labels)", "Lie down on bed"})
 
 
 def clip_label(labels: np.ndarray, end: int, length: int) -> int:
@@ -79,10 +79,12 @@ class ClipDataset(Dataset):
         self.frames: dict[str, np.ndarray] = {}
         self.items: list[ClipIndex] = []
         classes = activity_classes()
+        fps = get_config().video_classifier.sample_fps
         for vid in video_ids:
             cache = load_cache(vid)
-            frames = cache["crop_frames"] if input_mode == "person_crop" else cache["frames"]
-            labels = cache["labels"]
+            idx = decimate_indices(cache["timestamps"], fps)   # same rule as live inference
+            frames = (cache["crop_frames"] if input_mode == "person_crop" else cache["frames"])[idx]
+            labels = cache["labels"][idx]
             if len(frames) < clip_length:
                 continue
             self.frames[vid] = frames
@@ -249,7 +251,7 @@ def save_checkpoint(path, state: dict, model_config: dict, temperature: float, v
             "model_config": model_config,
             "clip_length": vc.clip_length,
             "image_size": vc.image_size,
-            "sample_fps": cfg.sampling.target_fps,
+            "sample_fps": vc.sample_fps,
             "temperature": temperature,
             "version": version,
             "input_mode": input_mode,

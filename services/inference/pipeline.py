@@ -94,9 +94,9 @@ class ModelBundle:
         clf = TemporalVideoClassifier(
             self._video_checkpoint, self.video_device, self.config.video_classifier.stride_frames
         )
-        if abs(clf.sample_fps - self.config.sampling.target_fps) > 1e-6:
+        if clf.sample_fps > self.config.sampling.target_fps + 1e-6:
             log.warning(
-                "Video classifier trained at %.2f fps but sampling at %.2f fps",
+                "Video classifier needs %.2f fps but sampling is only %.2f fps",
                 clf.sample_fps, self.config.sampling.target_fps,
             )
         return clf

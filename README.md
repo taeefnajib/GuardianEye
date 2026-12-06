@@ -53,6 +53,8 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 # Second dataset: URFD camera 0 (CC BY-NC-SA 4.0, non-commercial); run after create_splits.py
 .venv/Scripts/python scripts/fetch_urfd.py --out data/raw/urfd
 .venv/Scripts/python scripts/build_urfd_manifest.py
+# Third dataset: GMDCSA-24 (CC BY 4.0), Zenodo record 13354453 (1.1 GB zip, unzip into data/raw/gmdcsa24/extracted)
+.venv/Scripts/python scripts/build_gmdcsa_manifest.py
 .venv/Scripts/python scripts/inspect_videos.py --sheets
 
 # 3. Models: pose + crop cache → subject-wise CV (skeleton GRU, person-crop CNN-LSTM,

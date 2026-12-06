@@ -78,6 +78,21 @@ class CropTracker:
         return image[y0:y1i, x0:x1i]
 
 
+def keep_frame(media_timestamp: float, last_kept: float | None, fps: float) -> bool:
+    """Greedy time-based decimation to ``fps`` (used live and in training)."""
+    return last_kept is None or media_timestamp >= last_kept + 1.0 / fps - 0.25 / fps
+
+
+def decimate_indices(timestamps, fps: float) -> list[int]:
+    """Indices ``keep_frame`` would keep for a whole video."""
+    keep, last = [], None
+    for i, t in enumerate(timestamps):
+        if keep_frame(float(t), last, fps):
+            keep.append(i)
+            last = float(t)
+    return keep
+
+
 @dataclass
 class VideoScore:
     score: float
@@ -120,11 +135,13 @@ class TemporalVideoClassifier:
         self._frames: deque[tuple[float, np.ndarray]] = deque(maxlen=self.clip_length)
         self._since_last = 0
         self._last: VideoScore | None = None
+        self._last_kept: float | None = None
 
     def reset(self) -> None:
         self._frames.clear()
         self._since_last = 0
         self._last = None
+        self._last_kept = None
         if self.crop_tracker is not None:
             self.crop_tracker.reset()
 
@@ -135,11 +152,19 @@ class TemporalVideoClassifier:
         return preprocess_frame(image_bgr, self.image_size)
 
     def push(self, image_bgr: np.ndarray, media_timestamp: float, bbox_norm=None) -> VideoScore | None:
-        """Add a sampled frame; returns the latest available window score."""
-        return self.push_preprocessed(self.prepare(image_bgr, bbox_norm), media_timestamp)
+        """Add a sampled frame; returns the latest available window score.
+
+        Every frame updates the person crop, but only frames at the
+        classifier's own rate (``sample_fps``) enter the clip.
+        """
+        prepared = self.prepare(image_bgr, bbox_norm)
+        return self.push_preprocessed(prepared, media_timestamp)
 
     def push_preprocessed(self, frame_rgb: np.ndarray, media_timestamp: float) -> VideoScore | None:
         """Same as ``push`` for a frame already passed through ``prepare``."""
+        if not keep_frame(media_timestamp, self._last_kept, self.sample_fps):
+            return self._last
+        self._last_kept = media_timestamp
         self._frames.append((media_timestamp, frame_rgb))
         self._since_last += 1
         if len(self._frames) < self.clip_length:

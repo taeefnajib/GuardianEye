@@ -1,0 +1,172 @@
+{
+  "generated_at": "2026-12-06T15:13:08.397918+00:00",
+  "pose_model": "sequence",
+  "video_input": "person_crop",
+  "protocol": "4-fold subject-wise CV over non-test subjects; fixed 6 epochs; hard-negative weight 2.0; calibration, fusion and thresholds fitted on pooled out-of-fold scores",
+  "folds": [
+    [
+      "S02",
+      "S06"
+    ],
+    [
+      "S07",
+      "S08"
+    ],
+    [
+      "S03",
+      "S10"
+    ],
+    [
+      "S04",
+      "S05"
+    ]
+  ],
+  "oof_videos": 80,
+  "pose_calibration": {
+    "a": 0.27607556681893825,
+    "b": 0.0
+  },
+  "video_temperature": 1.9848968982696533,
+  "fusion_models": {
+    "hybrid_meta": {
+      "intercept": -3.830805392527161,
+      "coef_pose": 3.490091939973711,
+      "coef_video": 4.515830669112628
+    },
+    "hybrid_meta_interaction": {
+      "intercept": -3.73696652990425,
+      "coef_pose": 3.106627084545356,
+      "coef_video": 4.280775765049862,
+      "coef_interaction": 0.7461411110078443
+    }
+  },
+  "oof_frame_metrics": {
+    "pose": {
+      "roc_auc": 0.963634649799423,
+      "average_precision": 0.9495817528018736,
+      "coverage": 0.7696135603763316
+    },
+    "video": {
+      "roc_auc": 0.9753218440579304,
+      "average_precision": 0.9688266299814412,
+      "coverage": 0.8196096726537594
+    }
+  },
+  "best_per_config": {
+    "pose_only": {
+      "config": "pose_only",
+      "candidate": 0.8,
+      "possible": 0.7,
+      "persistence": 0.25,
+      "precision": 0.8536585365853658,
+      "recall": 0.875,
+      "f1": 0.8641975308641976,
+      "fp": 6,
+      "hard_negative_fp": 4,
+      "latency": 1.3000000000000003,
+      "by_dataset": {
+        "CAUCAFall": {
+          "precision": 0.8536585365853658,
+          "recall": 0.875,
+          "f1": 0.8641975308641976,
+          "false_positive_alerts": 6
+        }
+      }
+    },
+    "video_only": {
+      "config": "video_only",
+      "candidate": 0.5,
+      "possible": 0.4,
+      "persistence": 0.25,
+      "precision": 0.8888888888888888,
+      "recall": 1.0,
+      "f1": 0.9411764705882353,
+      "fp": 5,
+      "hard_negative_fp": 4,
+      "latency": 0.9500000000000002,
+      "by_dataset": {
+        "CAUCAFall": {
+          "precision": 0.8888888888888888,
+          "recall": 1.0,
+          "f1": 0.9411764705882353,
+          "false_positive_alerts": 5
+        }
+      }
+    },
+    "hybrid_weighted": {
+      "config": "hybrid_weighted",
+      "candidate": 0.7,
+      "possible": 0.6,
+      "persistence": 0.25,
+      "precision": 0.9512195121951219,
+      "recall": 0.975,
+      "f1": 0.9629629629629629,
+      "fp": 2,
+      "hard_negative_fp": 2,
+      "latency": 1.0,
+      "by_dataset": {
+        "CAUCAFall": {
+          "precision": 0.9512195121951219,
+          "recall": 0.975,
+          "f1": 0.9629629629629629,
+          "false_positive_alerts": 2
+        }
+      }
+    },
+    "hybrid_meta": {
+      "config": "hybrid_meta",
+      "candidate": 0.8,
+      "possible": 0.7,
+      "persistence": 0.25,
+      "precision": 0.9512195121951219,
+      "recall": 0.975,
+      "f1": 0.9629629629629629,
+      "fp": 2,
+      "hard_negative_fp": 2,
+      "latency": 0.9500000000000002,
+      "by_dataset": {
+        "CAUCAFall": {
+          "precision": 0.9512195121951219,
+          "recall": 0.975,
+          "f1": 0.9629629629629629,
+          "false_positive_alerts": 2
+        }
+      }
+    },
+    "hybrid_meta_interaction": {
+      "config": "hybrid_meta_interaction",
+      "candidate": 0.8,
+      "possible": 0.7,
+      "persistence": 0.25,
+      "precision": 0.9512195121951219,
+      "recall": 0.975,
+      "f1": 0.9629629629629629,
+      "fp": 2,
+      "hard_negative_fp": 2,
+      "latency": 0.9500000000000002,
+      "by_dataset": {
+        "CAUCAFall": {
+          "precision": 0.9512195121951219,
+          "recall": 0.975,
+          "f1": 0.9629629629629629,
+          "false_positive_alerts": 2
+        }
+      }
+    }
+  },
+  "deployed": "hybrid_meta",
+  "args": {
+    "folds": 4,
+    "epochs": 6,
+    "hard_negative_weight": 2.0,
+    "seed": 7,
+    "pose_model": "sequence",
+    "video_input": "person_crop",
+    "skeleton_epochs": 30,
+    "datasets": [
+      "CAUCAFall"
+    ],
+    "no_write": true,
+    "tag": "expA_motion_caucafall"
+  }
+}

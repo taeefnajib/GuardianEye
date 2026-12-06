@@ -133,6 +133,9 @@ class SequenceModel:
         self.model.eval().to(device)
         self.device = device
         self.length = int(bundle["sequence_length"])
+        self.min_frames = int(bundle.get("min_frames", self.length))
+        self.smoothing = bundle.get("smoothing")          # None -> module default
+        self.sample_fps = bundle.get("sample_fps")
         self.temperature = float(bundle.get("temperature", 1.0))
         self.version = bundle.get("version", path.name)
         self._torch = torch
@@ -149,7 +152,7 @@ class SequencePoseScorer:
 
     def __init__(self, model: SequenceModel) -> None:
         self.model = model
-        self.window = SkeletonWindow(model.length)
+        self.window = SkeletonWindow(model.length, model.min_frames, model.smoothing)
 
     def reset(self) -> None:
         self.window.reset()

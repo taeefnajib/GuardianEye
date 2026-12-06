@@ -122,6 +122,7 @@ def main() -> int:
     parser.add_argument("--datasets", nargs="+", default=None,
                         help="Restrict development data to these dataset_name values (default: all)")
     parser.add_argument("--no-write", action="store_true", help="Do not update runtime checkpoints/config")
+    parser.add_argument("--tag", default="", help="Suffix for metric file names (experiments)")
     args = parser.parse_args()
 
     cfg = get_config()
@@ -244,7 +245,8 @@ def main() -> int:
             b["by_dataset"][ds] = {k: dm[k] for k in ("precision", "recall", "f1", "false_positive_alerts")}
             print(f"{'':>26}{ds:>10} ({len(res)}): P {dm['precision']:.2f} R {dm['recall']:.2f} "
                   f"F1 {dm['f1']:.2f} FP {dm['false_positive_alerts']}")
-    pd.concat(sweeps).to_csv(resolve_path("artifacts/metrics/cv_threshold_sweep.csv"), index=False)
+    sfx = f"_{args.tag}" if args.tag else ""
+    pd.concat(sweeps).to_csv(resolve_path(f"artifacts/metrics/cv_threshold_sweep{sfx}.csv"), index=False)
     hybrids = {k: b for k, b in best.items() if k.startswith("hybrid")}
     deployed = sorted(hybrids, key=lambda k: (-hybrids[k]["f1"], hybrids[k]["fp"], hybrids[k]["latency"]))[0]
     print(f"\ndeployed hybrid configuration: {deployed}")
@@ -272,9 +274,10 @@ def main() -> int:
     }
     tag = "" if (args.pose_model, args.video_input) == ("sequence", "person_crop") else \
         f"_{args.pose_model}_{args.video_input}"
-    out = resolve_path(f"artifacts/metrics/cross_validation{tag}.json")
+    out = resolve_path(f"artifacts/metrics/cross_validation{tag}{sfx}.json")
     out.write_text(json.dumps(report, indent=2, default=float))
     print(f"wrote {out}")
+    resolve_path(f"artifacts/metrics/cv_thresholds{sfx}.json").write_text(json.dumps(best, indent=2, default=float))
     if args.no_write:
         return 0
 

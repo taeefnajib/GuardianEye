@@ -11,7 +11,9 @@ paths:
 
 sampling:
   # Frames per second analysed from the source video (not the playback fps).
-  target_fps: 8.0
+  # Pose runs on every sampled frame; the video classifier takes its own,
+  # lower rate (clip_length / clip_seconds) from this stream.
+  target_fps: 16.0
   # The worker never analyses further ahead of the reported playback position
   # than this many seconds, so alerts cannot fire long before the event.
   max_lookahead_seconds: 3.0
@@ -52,11 +54,11 @@ fusion:
   meta_model_path: artifacts/checkpoints/fusion_meta.json
 
 events:
-  possible_threshold: 0.6
-  candidate_threshold: 0.7
+  possible_threshold: 0.7
+  candidate_threshold: 0.8
   # Seconds the hybrid score must stay above candidate_threshold before an
   # incident is raised.
-  persistence_seconds: 0.5
+  persistence_seconds: 0.25
   # Seconds below possible_threshold before a possible event resets to IDLE.
   release_seconds: 0.75
   # Seconds after an alert during which no new incident is raised.

@@ -74,12 +74,25 @@ activities span a living room (adl-01–11), a dark room (12–23), the office
 A model can partly learn the room instead of the motion; see
 model-evaluation.md.
 
+### GMDCSA-24
+
+| Field | Value |
+| --- | --- |
+| Source | https://zenodo.org/records/13354453 (v2.1, 2024-08-21); https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos |
+| Citation | E. Alam, A. Sufian, P. Dutta, M. Leo, I. A. Hameed, "GMDCSA24: A Dataset for Human Fall Detection in Videos", *Data in Brief* (2024; listed as "communicated" in the README). Dataset: E. Alam (2024), Zenodo, https://doi.org/10.5281/zenodo.12921216 |
+| Licence | **CC BY 4.0** on the Zenodo dataset record; the GitHub repository carries an MIT licence. Both permit our use with attribution, and we follow CC BY 4.0 |
+| Access | Direct download, no registration: one 1.1 GB zip (md5 `3d36f2c5c1a666b99639e4e9fd843efb`, verified) |
+| Content | 4 subjects (folders `Subject 1..4`), 160 clips: falls and daily activities at 960×540 or 640×480, about 15 or 30 fps, 3–17.5 s |
+| Labels | Per-clip CSV with activity intervals in seconds, e.g. `Falling (SW)[3.4 to 6]; Sitting[0 to 3.4]` or `Sitting[0 to 1]; Sleeping[2 to 8]`. Fall interval = the `Falling…` interval |
+| Why used | It contains **deliberate lying down on a bed** (`Sleeping` intervals) and picking things up from the floor: the non-falls the earlier models confused with falls |
+| Activity classes | Derived from the dataset labels by `scripts/build_gmdcsa_manifest.py`: "Lie down on bed" (clip has a Sleeping interval; hard negative), "Pick up object" (description says picking up; hard negative), otherwise the labelled activities joined |
+| Exclusions | `Subject 4/Fall/15.mp4`: its label row (`Falling (FW); Sitting[0 to 1.7]`) has no fall times, so it is excluded rather than given an invented onset. `Subject 4/Fall/09.mp4` reads `[2.3 6]` (missing "to") and is parsed as 2.3–6 s |
+| Splits | Subject-wise: **Subject 4 = test** (fixed before any results); Subjects 1–3 = cross-validation blocks `GMDCSA-B0..B2` |
+
 ## Evaluated but not used (yet)
 
 Also surveyed on 2026-12-06: *Fall Vision* (Harvard Dataverse, CC0, but about
-50 GB with folder-level labels only); *GMDCSA-24* (1.1 GB, but its MIT and
-CC BY 4.0 licence statements conflict and the record has no description);
-a Figshare video set of 2,017 recordings (no licence stated, so not usable);
+50 GB with folder-level labels only); a Figshare video set of 2,017 recordings (no licence stated, so not usable);
 the Multiple Cameras Fall Dataset (page blocked automated access).
 
 ### Kaggle — "Fall Detection Dataset" (uttejkumarkandagatla)
