@@ -5,8 +5,9 @@ Two strategies:
 * ``weighted`` - a configurable weighted mean of the branch scores that are
   available for the current frame, renormalised over those branches. This is
   a *score*, not a probability.
-* ``meta`` - a logistic meta-classifier fitted on validation-set branch
-  outputs (``ml/training/fit_fusion.py``), stored as JSON coefficients.
+* ``meta`` - a logistic meta-classifier fitted on held-out branch outputs
+  (out-of-fold, ``ml/training/cross_validate.py``), stored as JSON
+  coefficients, optionally with a pose x video interaction term.
 
 The result always records which branches contributed so the UI can say e.g.
 "pose only" when the video classifier is unavailable.
@@ -46,10 +47,13 @@ class ScoreFusion:
             return FusionResult(None, "none", ())
 
         if self.meta and len(available) == 2:
+            p, v = float(pose_score), float(video_score)  # type: ignore[arg-type]
             z = (
                 self.meta["intercept"]
-                + self.meta["coef_pose"] * pose_score  # type: ignore[operator]
-                + self.meta["coef_video"] * video_score  # type: ignore[operator]
+                + self.meta["coef_pose"] * p
+                + self.meta["coef_video"] * v
+                # Optional interaction term: lets the model require agreement.
+                + self.meta.get("coef_interaction", 0.0) * p * v
             )
             return FusionResult(1.0 / (1.0 + math.exp(-z)), "meta", ("pose", "video"))
 

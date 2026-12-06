@@ -52,11 +52,10 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 .venv/Scripts/python scripts/prepare_demo_videos.py
 .venv/Scripts/python scripts/inspect_videos.py --sheets
 
-# 3. Models: pose feature cache → pose classifier → CNN-LSTM → fusion → evaluation
+# 3. Models: pose feature cache → subject-wise CV (pose classifier, CNN-LSTM,
+#    calibration, fusion, thresholds) → final models → held-out test evaluation
 .venv/Scripts/python scripts/extract_features.py
-.venv/Scripts/python -m ml.training.train_pose_classifier
-.venv/Scripts/python -m ml.training.train_video_classifier --epochs 10
-.venv/Scripts/python -m ml.training.fit_fusion
+.venv/Scripts/python -m ml.training.cross_validate --epochs 6 --hard-negative-weight 2
 .venv/Scripts/python -m ml.evaluation.evaluate --split test
 
 # 4. Run

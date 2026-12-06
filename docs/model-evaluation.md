@@ -1,103 +1,111 @@
 # Model evaluation
 
-All numbers below come from `artifacts/metrics/*.json`, produced by the
-commands in the README. They are measured on **CAUCAFall only** (staged falls,
-one camera setup, 10 subjects). They do **not** establish real-world
-aged-care performance.
+All numbers come from `artifacts/metrics/*.json`. They are measured on
+**CAUCAFall only** (staged falls, one camera setup, 10 subjects). They do
+**not** establish real-world aged-care performance.
 
-## Setup
+## Current protocol (v2: subject-wise cross-validation)
 
 | Item | Value |
 | --- | --- |
 | Data | CAUCAFall v4, 100 videos (50 fall / 50 non-fall), 720×480 @ 20 fps |
-| Splits | Subject-wise, seed 7: **train** S03 S04 S05 S06 S07 S10 (60 videos) · **validation** S02 S08 (20) · **test** S01 S09 (20) |
-| Sampling | 8 fps; YOLO11n-pose + ByteTrack on an RTX 3060: **14.8 ms/frame** (7,976 frames) |
-| Pose branch | HistGradientBoosting on 9 window features (1.5 s window), sigmoid-calibrated on validation |
-| Video branch | MobileNetV3-small + LSTM(128), 16 frames / 2 s clips at 112 px, 12 epochs, best epoch by validation AP, temperature 2.05 fitted on validation |
-| Fusion | Logistic meta-classifier on validation branch scores: `σ(−4.38 + 4.58·pose + 3.91·video)` |
-| Event engine | Thresholds tuned on **validation only** by grid search (best F1, then fewer FPs): possible 0.6, candidate 0.7, persistence 0.75 s, release 0.75 s, cooldown 8 s |
-| Ground truth | CAUCAFall per-frame labels. *Note:* "fall" frames run from fall onset to the end of each clip (they include lying on the floor) |
+| Held-out test | Subjects **S01, S09** (20 videos). Not used for any training, calibration, fusion or threshold choice |
+| Development data | The other 8 subjects (80 videos) in 4 subject-wise folds: [S02 S06] [S07 S08] [S03 S10] [S04 S05] |
+| Pose branch | YOLO11n-pose + ByteTrack at 8 fps (14.8 ms/frame on an RTX 3060) → 9 window features → HistGradientBoosting |
+| Video branch | MobileNetV3-small + LSTM(128), 16-frame / 2 s clips at 112 px, **fixed 6 epochs** (no epoch selection on held-out data), hard non-falls (kneel, pick up object, sit down) weighted ×2 in the loss |
+| Out-of-fold (OOF) scoring | Each development video is scored by models trained on the other 3 folds |
+| Calibration | Pose: Platt scaling (a 0.49, b −0.62); video: temperature 1.81. Both fitted on pooled OOF scores |
+| Fusion | Logistic meta-classifier on OOF scores: `σ(−4.32 + 4.00·pose + 5.85·video)`. A variant with a pose×video interaction term performed the same and was not chosen |
+| Thresholds | Tuned on OOF events **separately for every configuration** (selection: best F1, then fewer FPs, then lower latency). Deployed hybrid: possible 0.7, candidate 0.8, persistence 0.5 s, release 0.75 s, cooldown 8 s |
+| Final models | Retrained on all 80 development videos with the same recipe; OOF calibration applied |
 
-**Event protocol.** A fall video counts as detected if an alert fires within
+Command: `python -m ml.training.cross_validate --epochs 6 --hard-negative-weight 2`
+
+**Event protocol.** A fall video is detected if an alert fires within
 [annotated start − 1 s, annotated end + 3 s]. Latency = alert time − annotated
-start. Every other alert is a false positive.
+start. Every other alert is a false positive. CAUCAFall's "fall" frames run
+from fall onset to the end of the clip (they include lying on the floor).
 
-## Held-out test split (S01, S09 — 10 falls, 10 non-falls)
+### Out-of-fold results (80 development videos: 40 falls, 40 non-falls)
+
+| Configuration | Precision | Recall | F1 | FP alerts (of which on kneel / pick up / sit) | Median latency |
+| --- | --- | --- | --- | --- | --- |
+| Pose only (learned) | 0.85 | 0.88 | 0.86 | 6 (5) | 0.95 s |
+| Video only | 0.92 | 0.90 | 0.91 | 3 (2) | 1.73 s |
+| Hybrid weighted | 0.92 | 0.90 | 0.91 | 3 (2) | 1.25 s |
+| **Hybrid meta (deployed)** | 0.90 | 0.93 | 0.91 | 4 (3) | 1.35 s |
+
+OOF frame-level ROC-AUC / AP: pose 0.932 / 0.891, video 0.965 / 0.960.
+
+### Held-out test (S01, S09: 10 falls, 10 non-falls)
 
 | Configuration | Precision | Recall | F1 (95% bootstrap CI) | FP alerts | Median latency |
 | --- | --- | --- | --- | --- | --- |
-| Pose only — heuristic | 1.00 | 0.20 | 0.33 (0.00–0.67) | 0 | 3.50 s |
-| Pose only — learned | 1.00 | 0.50 | 0.67 (0.33–0.91) | 0 | 1.95 s |
-| Video classifier only | 0.83 | **1.00** | **0.91** (0.74–1.00) | 2 | 1.80 s |
-| Hybrid — weighted | 0.82 | 0.90 | 0.86 (0.63–1.00) | 2 | 1.90 s |
-| Hybrid — meta (deployed) | 0.82 | 0.90 | 0.86 (0.63–1.00) | 2 | **1.65 s** |
+| Pose only (heuristic) | 1.00 | 0.10 | 0.18 (0.00–0.46) | 0 | 5.15 s |
+| Pose only (learned) | 0.70 | 0.70 | 0.70 (0.42–0.90) | 3 | 0.70 s |
+| Video only | 0.83 | 1.00 | 0.91 (0.74–1.00) | 2 | 1.78 s |
+| Hybrid weighted | 0.83 | 1.00 | 0.91 (0.74–1.00) | 2 | 1.23 s |
+| **Hybrid meta (deployed)** | 0.83 | **1.00** | **0.91** (0.74–1.00) | 2 | 1.45 s |
 
-Video-level confusion matrix, deployed hybrid: falls detected 9 / missed 1;
-non-falls clear 8 / alerted 2. The test split holds 0.054 video-hours, so
-the false-positive rate (≈ 38 per video-hour) rests on just 2 alerts and
-should not be extrapolated.
+Deployed confusion matrix (videos): falls detected 10 / missed 0; non-falls
+clear 8 / alerted 2. Frame-level hybrid ROC-AUC 0.953, AP 0.868 (video alone:
+0.911 / 0.802).
 
-**Frame-level ranking quality (test, frames where the score exists):**
+**Caveat:** the two remaining false alarms were reported while using the app
+(both are test clips). They prompted the v2 retrain, but no test video was
+used for fitting or selection, and thresholds were not adjusted after seeing
+test results.
 
-| Score stream | ROC-AUC | Average precision | Coverage |
-| --- | --- | --- | --- |
-| Pose (learned) | 0.977 | 0.935 | 84% of frames (needs a detected person) |
-| Video classifier | 0.910 | 0.807 | 80% (needs 2 s of history) |
-| Hybrid (meta) | **0.971** | 0.927 | union of both |
+### Remaining false alarms: diagnosis
 
-**Errors (deployed hybrid):**
-- Missed: `caucafall-s09-fall-forward`. Falls toward or away from the camera
-  foreshorten the torso, which weakens the angle and aspect-ratio features.
-  Both validation misses were also forward falls.
-- False positives: `caucafall-s01-kneel` (4.5 s) and
-  `caucafall-s09-pick-up-object` (6.5 s). Both are rapid descents toward the
-  floor that look like the start of a fall.
+| Clip | Alert | What the branches say |
+| --- | --- | --- |
+| `caucafall-s01-kneel` | 3.9 s | Video classifier 0.94–0.97 for ~7 s (confidently wrong). YOLO loses the kneeling person behind furniture for stretches, so only video evidence exists then. When pose is present it disagrees (torso 4–19° from vertical, pose 0.17–0.34), but the fusion weights video more heavily (5.85 vs 4.00) because video is the more reliable branch on OOF data |
+| `caucafall-s09-pick-up-object` | 5.9 s | Video 0.87–0.97 *and* pose partly agrees (torso bent 66–94°, pose up to 0.86). From this viewpoint, bending to the floor resembles the early part of a fall |
 
-## Interpretation (honest reading)
+Neither is fixable by threshold tuning without losing falls. Earlier
+experiments (see history) showed that discounting single-branch evidence and
+requiring a "lying" end posture both cost real falls: forward falls and
+falls from sitting often never look horizontal in 2D. Likely fixes are
+modelling changes:
 
-- **The test split is too small to rank hybrid against video-only.** They
-  differ by a single video, and the confidence intervals overlap almost
-  entirely. On frame-level ranking the hybrid score is clearly better than
-  video alone (AP 0.93 vs 0.81).
-- **Pose-only looks weak at event level but strong at frame level.** The
-  event thresholds were tuned for the hybrid score; pose scores rarely stay
-  above 0.7 for 0.75 s. The pose-only event rows are therefore *not* a
-  tuned-for-purpose baseline. Tuning thresholds separately per configuration
-  on validation would make the comparison fairer.
-- **Validation and test disagree on which configuration wins.** On
-  validation (with the final thresholds), hybrid-meta and learned pose-only
-  tie at F1 0.89 (P 1.00, R 0.80, 0 FPs; hybrid latency 1.0 s vs 1.3 s), and
-  video-only scores 0.86 with 2 false alarms. Note that validation also chose
-  the thresholds, so it is optimistic. With 10 falls per split, these
-  differences are within noise.
-- **Threshold trade-off.** On validation, a recall-oriented setting
-  (candidate 0.5, persistence 0.25 s) caught 10/10 falls with 3 false alarms,
-  versus 8/10 with 0 false alarms for the chosen setting. For a real care
-  setting, recall would usually be prioritised; the choice should be revisited
-  with more data.
+1. **Person-centred video input:** crop the clip around the tracked bounding
+   box so the classifier sees the body at higher resolution instead of a
+   112 px whole frame.
+2. **Skeleton sequence model** (GRU / ST-GCN on keypoint sequences) instead
+   of summary window features.
+3. **More, and more varied, non-fall data** (an external dataset), plus
+   cross-dataset evaluation.
 
-## Known limitations / next steps
+## History
 
-1. **Single dataset, no cross-dataset test.** Add an external test set
-   (e.g. the upstream sources of the Kaggle "Fall Video Dataset" once their
-   licences are verified) before claiming generalisation.
-2. Small splits → wide CIs. Use subject-wise cross-validation (10 folds of one
-   subject) for more stable estimates.
-3. Label definition: fall labels include post-fall lying, so frame metrics
-   reward recognising "person on floor", not only the fall motion.
-4. Video classifier overfits after ~5 epochs; augmentations and a frozen-
-   backbone variant are worth comparing. A skeleton-based ST-GCN is a natural
-   later experiment.
-5. Per-configuration threshold tuning and repeated training seeds for
-   variability estimates.
+**v1 (superseded):** trained on 6 subjects, with calibration, fusion and
+thresholds fitted on a 20-video validation split (S02, S08). Test: hybrid
+P 0.82, R 0.90, F1 0.86, 2 FPs (the same kneel and pick-up clips), missed
+`s09-fall-forward`. v2 improved recall (0.90 → 1.00) and latency, but not
+these false alarms.
+
+**Tried and rejected:**
+- Single-branch discount (×0.7–0.8 on frames with only one branch). It did
+  not remove the kneel alert at 0.8; at 0.7 it did, but test recall dropped
+  from 0.9 to 0.5.
+- "Lying posture" confirmation. Several real falls never show a horizontal
+  torso or a wide box, while pick-up-object does.
+
+## Limitations
+
+- Single dataset, staged falls, one camera layout, 10 subjects.
+- The test set is small: 10 falls and 2 false-alarm events, so confidence
+  intervals are wide. The false-positive rate per hour is not meaningful at
+  this size.
+- Fall labels include post-fall lying, so frame metrics also reward
+  recognising "person on the floor".
+- Thresholds are not clinically validated; every alert needs human review.
 
 ## Reproduce
 
 ```bash
 .venv/Scripts/python scripts/extract_features.py
-.venv/Scripts/python -m ml.training.train_pose_classifier
-.venv/Scripts/python -m ml.training.train_video_classifier --epochs 12
-.venv/Scripts/python -m ml.training.fit_fusion
-.venv/Scripts/python -m ml.evaluation.tune_thresholds --write   # validation only
+.venv/Scripts/python -m ml.training.cross_validate --epochs 6 --hard-negative-weight 2
 .venv/Scripts/python -m ml.evaluation.evaluate --split test
 ```

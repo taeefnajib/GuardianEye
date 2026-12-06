@@ -51,11 +51,11 @@ fusion:
   meta_model_path: artifacts/checkpoints/fusion_meta.json
 
 events:
-  possible_threshold: 0.6
-  candidate_threshold: 0.7
+  possible_threshold: 0.7
+  candidate_threshold: 0.8
   # Seconds the hybrid score must stay above candidate_threshold before an
   # incident is raised.
-  persistence_seconds: 0.75
+  persistence_seconds: 0.5
   # Seconds below possible_threshold before a possible event resets to IDLE.
   release_seconds: 0.75
   # Seconds after an alert during which no new incident is raised.

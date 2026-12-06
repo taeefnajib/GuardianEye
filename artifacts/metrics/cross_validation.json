@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-12-06T04:54:09.460603+00:00",
+  "protocol": "4-fold subject-wise CV over non-test subjects; fixed 6 epochs; hard-negative weight 2.0; calibration, fusion and thresholds fitted on pooled out-of-fold scores",
+  "folds": [
+    [
+      "S02",
+      "S06"
+    ],
+    [
+      "S07",
+      "S08"
+    ],
+    [
+      "S03",
+      "S10"
+    ],
+    [
+      "S04",
+      "S05"
+    ]
+  ],
+  "oof_videos": 80,
+  "pose_calibration": {
+    "a": 0.48877337972706053,
+    "b": -0.6186764923686854
+  },
+  "video_temperature": 1.8074076175689697,
+  "fusion_models": {
+    "hybrid_meta": {
+      "intercept": -4.318801681232499,
+      "coef_pose": 4.003332053587036,
+      "coef_video": 5.8544639499090145
+    },
+    "hybrid_meta_interaction": {
+      "intercept": -4.1391348045889735,
+      "coef_pose": 3.332313694728361,
+      "coef_video": 5.380604631188252,
+      "coef_interaction": 1.9798247536419549
+    }
+  },
+  "oof_frame_metrics": {
+    "pose": {
+      "roc_auc": 0.9318537354662559,
+      "average_precision": 0.8909553503756045,
+      "coverage": 0.8557498839188981
+    },
+    "video": {
+      "roc_auc": 0.965230396274757,
+      "average_precision": 0.960117047647867,
+      "coverage": 0.8142702368054481
+    }
+  },
+  "best_per_config": {
+    "pose_only": {
+      "config": "pose_only",
+      "candidate": 0.5,
+      "possible": 0.4,
+      "persistence": 0.25,
+      "precision": 0.8536585365853658,
+      "recall": 0.875,
+      "f1": 0.8641975308641976,
+      "fp": 6,
+      "hard_negative_fp": 5,
+      "latency": 0.9500000000000002
+    },
+    "video_only": {
+      "config": "video_only",
+      "candidate": 0.8,
+      "possible": 0.7,
+      "persistence": 0.75,
+      "precision": 0.9230769230769231,
+      "recall": 0.9,
+      "f1": 0.9113924050632911,
+      "fp": 3,
+      "hard_negative_fp": 2,
+      "latency": 1.7250000000000003
+    },
+    "hybrid_weighted": {
+      "config": "hybrid_weighted",
+      "candidate": 0.6,
+      "possible": 0.5,
+      "persistence": 0.5,
+      "precision": 0.9230769230769231,
+      "recall": 0.9,
+      "f1": 0.9113924050632911,
+      "fp": 3,
+      "hard_negative_fp": 2,
+      "latency": 1.25
+    },
+    "hybrid_meta": {
+      "config": "hybrid_meta",
+      "candidate": 0.8,
+      "possible": 0.7,
+      "persistence": 0.5,
+      "precision": 0.9024390243902439,
+      "recall": 0.925,
+      "f1": 0.9135802469135802,
+      "fp": 4,
+      "hard_negative_fp": 3,
+      "latency": 1.35
+    },
+    "hybrid_meta_interaction": {
+      "config": "hybrid_meta_interaction",
+      "candidate": 0.8,
+      "possible": 0.7,
+      "persistence": 0.5,
+      "precision": 0.9024390243902439,
+      "recall": 0.925,
+      "f1": 0.9135802469135802,
+      "fp": 4,
+      "hard_negative_fp": 3,
+      "latency": 1.35
+    }
+  },
+  "deployed": "hybrid_meta",
+  "args": {
+    "folds": 4,
+    "epochs": 6,
+    "hard_negative_weight": 2.0,
+    "seed": 7,
+    "no_write": false
+  }
+}

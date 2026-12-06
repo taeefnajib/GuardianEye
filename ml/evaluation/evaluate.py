@@ -146,6 +146,20 @@ def main() -> int:
         if meta_path and meta_path.exists():
             configs["hybrid_meta"] = (ScoreFusion(cfg.fusion.pose_weight, cfg.fusion.video_weight, meta_path), cached)
 
+    # Per-configuration thresholds tuned on out-of-fold scores (cross_validate.py),
+    # so baselines are not judged at thresholds tuned for the deployed hybrid.
+    cv_path = resolve_path("artifacts/metrics/cv_thresholds.json")
+    cv_best = json.loads(cv_path.read_text()) if cv_path.exists() else {}
+    cv_key = {"pose_only_learned": "pose_only", "video_only": "video_only", "hybrid_weighted": "hybrid_weighted"}
+
+    def events_for(name: str):
+        b = cv_best.get(cv_key.get(name, ""))
+        if not b:
+            return cfg.events  # deployed thresholds (hybrid_meta, heuristic, or no CV run)
+        return cfg.events.model_copy(update={"candidate_threshold": b["candidate"],
+                                             "possible_threshold": b["possible"],
+                                             "persistence_seconds": b["persistence"]})
+
     report: dict = {
         "split": args.split,
         "videos": len(ids),
@@ -158,9 +172,12 @@ def main() -> int:
         "results": {},
     }
     for name, (fusion, source) in configs.items():
-        results = [fuse_and_detect(vid, *source[vid][:4], fusion, cfg.events, source[vid][4]) for vid in ids]
+        events = events_for(name)
+        results = [fuse_and_detect(vid, *source[vid][:4], fusion, events, source[vid][4]) for vid in ids]
         em = event_metrics(results, manifest)
         report["results"][name] = {
+            "thresholds": {"candidate": events.candidate_threshold, "possible": events.possible_threshold,
+                           "persistence_seconds": events.persistence_seconds},
             "event": em,
             "event_ci95": bootstrap_ci(results, manifest, args.bootstrap) if args.bootstrap else None,
             "frame_hybrid": frame_metrics(results, "hybrid"),

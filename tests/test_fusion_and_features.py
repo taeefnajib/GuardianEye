@@ -38,6 +38,9 @@ def test_fusion_meta_model(tmp_path):
     r = f.fuse(1.0, 0.5)
     assert r.method == "meta"
     assert r.hybrid_score == pytest.approx(1 / (1 + math.exp(-1.0)))
+    p2 = tmp_path / "meta2.json"
+    p2.write_text('{"intercept": -2.0, "coef_pose": 0.0, "coef_video": 0.0, "coef_interaction": 4.0}')
+    assert ScoreFusion(0.5, 0.5, p2).fuse(1.0, 0.5).hybrid_score == pytest.approx(0.5)
     # Meta model needs both branches; otherwise falls back to weighted.
     assert f.fuse(0.6, None).method == "weighted"
 
