@@ -122,6 +122,9 @@ def evidence_summary(analysis: FrameAnalysis, ev: EventConfig, pose_kind: str) -
         parts.append(f"Video classifier: {v.score:.2f} over {v.window_start:.1f}–{v.window_end:.1f} s.")
     else:
         parts.append("Video classifier: not available for this decision.")
+    if analysis.repetition_count:
+        parts.append(f"Repetitive up-down motion: {analysis.repetition_count} shoulder reversals in the recent window "
+                     "(below the exercise-guard level at alert time).")
     parts.append("Requires staff review; this is not a confirmed fall.")
     return " ".join(parts)
 
@@ -238,6 +241,8 @@ class SessionManager:
             event_state=a.event_state.value,
             overlay=build_overlay(a),
             processing_ms=round(a.processing_ms, 1),
+            repetition_count=a.repetition_count,
+            repetitive_motion=a.repetitive_motion,
         )
         self._publish(session, update.model_dump(mode="json"))
         for tr in a.transitions:

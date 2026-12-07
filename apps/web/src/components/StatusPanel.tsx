@@ -55,6 +55,15 @@ export function StatusPanel({ status, current, session, video, analysedUntil }: 
             </dd>
             <dt className="text-ink-400">Contributing</dt>
             <dd>{current?.contributing_branches.join(" + ") || "—"}</dd>
+            <dt className="text-ink-400">Repetitive motion</dt>
+            <dd className="tabular">
+              {current ? `${current.repetition_count ?? 0} reversals` : "—"}
+              {current?.repetitive_motion && (
+                <span className="ml-1 rounded bg-review/15 px-1 text-review" title="Exercise guard: alerts are held while the shoulders move up and down repeatedly">
+                  alerts held
+                </span>
+              )}
+            </dd>
             <dt className="text-ink-400">People in frame</dt>
             <dd className="tabular">{current ? current.overlay.num_people : "—"}</dd>
           </dl>

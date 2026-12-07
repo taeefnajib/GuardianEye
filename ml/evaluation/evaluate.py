@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from ml.evaluation.replay import ReplayResult, branch_scores, fuse_and_detect
+from ml.evaluation.replay import ReplayResult, branch_scores, fuse_and_detect, repetition_hold
 from services.inference.config import get_config, resolve_device, resolve_path
 from services.inference.fusion import ScoreFusion
 from services.inference.pose_branch import HeuristicPoseScorer, PoseScorerFactory
@@ -177,9 +177,12 @@ def main() -> int:
         "tolerance_seconds": {"pre": PRE_TOLERANCE, "post": POST_TOLERANCE},
         "results": {},
     }
+    # Exercise guard, applied as in the live pipeline (configs/guardianeye.yaml: repetition)
+    holds = {vid: repetition_hold(vid, cfg.repetition)[1] if cfg.repetition.enabled else None for vid in ids}
+    report["repetition_config"] = cfg.repetition.model_dump()
     for name, (fusion, source) in configs.items():
         events = events_for(name)
-        results = [fuse_and_detect(vid, *source[vid][:4], fusion, events, source[vid][4]) for vid in ids]
+        results = [fuse_and_detect(vid, *source[vid][:4], fusion, events, source[vid][4], holds[vid]) for vid in ids]
         em = event_metrics(results, manifest)
         report["results"][name] = {
             "thresholds": {"candidate": events.candidate_threshold, "possible": events.possible_threshold,

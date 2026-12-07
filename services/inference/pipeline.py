@@ -13,6 +13,7 @@ import time
 from dataclasses import dataclass, field
 
 from .config import EventConfig, GuardianEyeConfig, resolve_device, resolve_path
+from .repetition import RepetitionDetector
 from .events import EventState, TemporalEventEngine, Transition
 from .features import PoseWindow, frame_features
 from .fusion import FusionResult, ScoreFusion
@@ -46,6 +47,9 @@ class FrameAnalysis:
     onset_timestamp: float | None
     peak_score: float | None
     processing_ms: float
+    repetition_count: int = 0
+    repetitive_motion: bool = False
+    alert_held: bool = False
     extra: dict = field(default_factory=dict)
 
 
@@ -120,6 +124,7 @@ class VideoAnalyzer:
             resolve_path(cfg.fusion.meta_model_path) if cfg.fusion.meta_model_path else None,
         )
         self.engine = TemporalEventEngine(self.events)
+        self.repetition = RepetitionDetector(cfg.repetition)
         self.pose_scorer = models.pose_factory.create()
         self.pose_scorer.reset()
         self.video_clf: TemporalVideoClassifier | None = None
@@ -141,12 +146,16 @@ class VideoAnalyzer:
             self.window.push(frame_features(pose))
             feats = self.window.features()
             pose_score = self.pose_scorer.update(pose, feats)
+        reversals = self.repetition.update(pose)
 
         fusion = self.fusion.fuse(
             pose_score.score if pose_score else None,
             video_score.score if video_score else None,
         )
-        decision = self.engine.update(fusion.hybrid_score, frame.media_timestamp)
+        decision = self.engine.update(fusion.hybrid_score, frame.media_timestamp,
+                                      hold=self.repetition.repetitive)
+        if decision.held:
+            log.debug("alert held t=%.2f: repetitive motion (%d reversals)", frame.media_timestamp, reversals)
         return FrameAnalysis(
             media_timestamp=frame.media_timestamp,
             frame_index=frame.index,
@@ -159,6 +168,9 @@ class VideoAnalyzer:
             alert=decision.alert,
             onset_timestamp=decision.onset_timestamp,
             peak_score=decision.peak_score,
+            repetition_count=reversals,
+            repetitive_motion=self.repetition.repetitive,
+            alert_held=decision.held,
             processing_ms=(time.perf_counter() - start) * 1000,
         )
 

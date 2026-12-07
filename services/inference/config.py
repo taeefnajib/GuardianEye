@@ -91,6 +91,14 @@ class EventConfig(BaseModel):
         return self
 
 
+class RepetitionConfig(BaseModel):
+    """Exercise guard: hold alerts while the shoulders move up and down repeatedly."""
+    enabled: bool = True
+    window_seconds: float = Field(3.5, gt=0)
+    min_amplitude: float = Field(0.06, gt=0)    # body heights
+    min_reversals: int = Field(3, ge=1)
+
+
 class NotificationConfig(BaseModel):
     mode: Literal["not_configured", "simulated"] = "simulated"
 
@@ -102,6 +110,7 @@ class GuardianEyeConfig(BaseModel):
     video_classifier: VideoClassifierConfig = VideoClassifierConfig()
     fusion: FusionConfig = FusionConfig()
     events: EventConfig = EventConfig()
+    repetition: RepetitionConfig = RepetitionConfig()
     notifications: NotificationConfig = NotificationConfig()
 
     def fingerprint(self) -> str:

@@ -64,6 +64,16 @@ events:
   # Seconds after an alert during which no new incident is raised.
   cooldown_seconds: 8.0
 
+# Exercise guard (services/inference/repetition.py): while the shoulders have
+# reversed direction at least min_reversals times (each by >= min_amplitude
+# body heights) within window_seconds, a fall candidate is held instead of
+# alerting. A hold delays an alert; it does not cancel it.
+repetition:
+  enabled: true
+  window_seconds: 3.5
+  min_amplitude: 0.06
+  min_reversals: 3
+
 notifications:
   # not_configured | simulated. Real SMS is intentionally not implemented.
   mode: simulated

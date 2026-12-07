@@ -12,12 +12,13 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ml.datasets.cache import cached_frame_features, load_cache
-from services.inference.config import EventConfig
+from services.inference.config import EventConfig, RepetitionConfig
 from services.inference.events import TemporalEventEngine
 from services.inference.features import PoseWindow
 from services.inference.fusion import ScoreFusion
 from services.inference.pose import PersonPose, PoseFrame
 from services.inference.pose_branch import PoseScorer
+from services.inference.repetition import RepetitionDetector
 from services.inference.video_branch import TemporalVideoClassifier
 
 
@@ -71,6 +72,16 @@ def branch_scores(
     return ts, cache["labels"], np.asarray(pose), np.asarray(video), duration
 
 
+def repetition_hold(video_id: str, config: RepetitionConfig) -> tuple[np.ndarray, np.ndarray]:
+    """Per-frame (reversal count, hold flag) from the cached pose, as the live pipeline computes them."""
+    det = RepetitionDetector(config)
+    counts, hold = [], []
+    for pf in cached_pose_frames(load_cache(video_id)):
+        counts.append(det.update(pf))
+        hold.append(det.repetitive)
+    return np.asarray(counts), np.asarray(hold, dtype=bool)
+
+
 def fuse_and_detect(
     video_id: str,
     ts: np.ndarray,
@@ -80,12 +91,14 @@ def fuse_and_detect(
     fusion: ScoreFusion,
     events: EventConfig,
     duration: float,
+    hold: np.ndarray | None = None,
 ) -> ReplayResult:
+    """Replay fusion + event engine. ``hold`` (bool per frame) is the exercise guard."""
     engine = TemporalEventEngine(events)
     hybrid, alerts = [], []
-    for t, p, v in zip(ts, pose, video):
+    for i, (t, p, v) in enumerate(zip(ts, pose, video)):
         r = fusion.fuse(None if np.isnan(p) else float(p), None if np.isnan(v) else float(v))
         hybrid.append(np.nan if r.hybrid_score is None else r.hybrid_score)
-        if engine.update(r.hybrid_score, float(t)).alert:
+        if engine.update(r.hybrid_score, float(t), hold=bool(hold[i]) if hold is not None else False).alert:
             alerts.append(float(t))
     return ReplayResult(video_id, ts, labels, pose, video, np.asarray(hybrid), alerts, duration)

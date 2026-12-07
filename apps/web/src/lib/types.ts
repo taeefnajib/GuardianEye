@@ -93,6 +93,8 @@ export interface InferenceUpdate {
   event_state: EventState;
   overlay: PoseOverlay;
   processing_ms: number;
+  repetition_count?: number;
+  repetitive_motion?: boolean;
 }
 
 export interface StateTransition {

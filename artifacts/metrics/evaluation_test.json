@@ -1,8 +1,8 @@
 {
   "split": "test",
   "videos": 76,
-  "generated_at": "2026-12-06T22:21:59.040709+00:00",
-  "config_fingerprint": "1d0de36a9dff",
+  "generated_at": "2026-12-07T14:07:07.056638+00:00",
+  "config_fingerprint": "176db1632e61",
   "events_config": {
     "possible_threshold": 0.7,
     "candidate_threshold": 0.8,
@@ -1328,19 +1328,19 @@
         "persistence_seconds": 0.25
       },
       "event": {
-        "precision": 0.84375,
+        "precision": 0.8709677419354839,
         "recall": 0.75,
-        "f1": 0.7941176470588235,
+        "f1": 0.8059701492537312,
         "true_positives": 27,
         "false_negatives": 9,
-        "false_positive_alerts": 5,
+        "false_positive_alerts": 4,
         "confusion_matrix_videos": {
           "fall_detected": 27,
           "fall_missed": 9,
-          "nonfall_alerted": 5,
-          "nonfall_clear": 35
+          "nonfall_alerted": 4,
+          "nonfall_clear": 36
         },
-        "false_positives_per_video_hour": 30.775981076744436,
+        "false_positives_per_video_hour": 24.62078486139555,
         "video_hours": 0.16246435775781654,
         "latency_seconds_mean": 1.5437613590883126,
         "latency_seconds_median": 1.3168456908592154,
@@ -1562,11 +1562,9 @@
           {
             "video_id": "urfd-adl-39",
             "label": "Non-fall",
-            "alerts": [
-              8.9
-            ],
+            "alerts": [],
             "detected": null,
-            "false_positives": 1
+            "false_positives": 0
           },
           {
             "video_id": "urfd-adl-40",
@@ -1945,16 +1943,16 @@
       },
       "event_ci95": {
         "precision": [
-          0.7037037037037037,
-          0.9655172413793104
+          0.7332692307692307,
+          0.9736842105263158
         ],
         "recall": [
           0.5937210648148148,
           0.8929041353383459
         ],
         "f1": [
-          0.6666666666666667,
-          0.8919475357710651
+          0.6873337765957447,
+          0.9032479010163499
         ]
       },
       "frame_hybrid": {
@@ -2499,19 +2497,19 @@
         },
         "URFD": {
           "event": {
-            "precision": 0.7142857142857143,
+            "precision": 0.8333333333333334,
             "recall": 0.5,
-            "f1": 0.588235294117647,
+            "f1": 0.625,
             "true_positives": 5,
             "false_negatives": 5,
-            "false_positive_alerts": 2,
+            "false_positive_alerts": 1,
             "confusion_matrix_videos": {
               "fall_detected": 5,
               "fall_missed": 5,
-              "nonfall_alerted": 2,
-              "nonfall_clear": 8
+              "nonfall_alerted": 1,
+              "nonfall_clear": 9
             },
-            "false_positives_per_video_hour": 62.66318537859007,
+            "false_positives_per_video_hour": 31.331592689295036,
             "video_hours": 0.03191666666666667,
             "latency_seconds_mean": 1.2798,
             "latency_seconds_median": 1.5996666666666666,
@@ -2577,11 +2575,9 @@
               {
                 "video_id": "urfd-adl-39",
                 "label": "Non-fall",
-                "alerts": [
-                  8.9
-                ],
+                "alerts": [],
                 "detected": null,
-                "false_positives": 1
+                "false_positives": 0
               },
               {
                 "video_id": "urfd-adl-40",
@@ -2674,7 +2670,7 @@
           },
           "event_ci95": {
             "precision": [
-              0.3333333333333333,
+              0.42857142857142855,
               1.0
             ],
             "recall": [
@@ -2682,8 +2678,8 @@
               0.8
             ],
             "f1": [
-              0.25,
-              0.823529411764706
+              0.26666666666666666,
+              0.8695652173913044
             ]
           },
           "frame_hybrid": {
@@ -4128,22 +4124,22 @@
         "persistence_seconds": 0.75
       },
       "event": {
-        "precision": 0.7105263157894737,
-        "recall": 0.75,
-        "f1": 0.7297297297297298,
-        "true_positives": 27,
-        "false_negatives": 9,
-        "false_positive_alerts": 11,
+        "precision": 0.7222222222222222,
+        "recall": 0.7222222222222222,
+        "f1": 0.7222222222222222,
+        "true_positives": 26,
+        "false_negatives": 10,
+        "false_positive_alerts": 10,
         "confusion_matrix_videos": {
-          "fall_detected": 27,
-          "fall_missed": 9,
-          "nonfall_alerted": 11,
-          "nonfall_clear": 29
+          "fall_detected": 26,
+          "fall_missed": 10,
+          "nonfall_alerted": 10,
+          "nonfall_clear": 30
         },
-        "false_positives_per_video_hour": 67.70715836883777,
+        "false_positives_per_video_hour": 61.55196215348887,
         "video_hours": 0.16246435775781654,
-        "latency_seconds_mean": 1.7353257634953787,
-        "latency_seconds_median": 1.5,
+        "latency_seconds_mean": 1.7503940174566082,
+        "latency_seconds_median": 1.55,
         "per_video": [
           {
             "video_id": "caucafall-s01-fall-backwards",
@@ -4499,11 +4495,9 @@
           {
             "video_id": "gmdcsa-s4-adl-06",
             "label": "Non-fall",
-            "alerts": [
-              5.8392984787620685
-            ],
+            "alerts": [],
             "detected": null,
-            "false_positives": 1
+            "false_positives": 0
           },
           {
             "video_id": "gmdcsa-s4-adl-07",
@@ -4621,10 +4615,8 @@
           {
             "video_id": "gmdcsa-s4-fall-02",
             "label": "Fall",
-            "alerts": [
-              2.843551160503409
-            ],
-            "detected": true,
+            "alerts": [],
+            "detected": false,
             "false_positives": 0
           },
           {
@@ -4757,16 +4749,16 @@
       },
       "event_ci95": {
         "precision": [
-          0.5554824561403509,
-          0.8421052631578947
+          0.5609756097560976,
+          0.8611350574712644
         ],
         "recall": [
-          0.6052478580171359,
-          0.8800588235294117
+          0.5714285714285714,
+          0.8611111111111112
         ],
         "f1": [
-          0.6000000000000001,
-          0.8333791208791209
+          0.5882352941176471,
+          0.8311688311688312
         ]
       },
       "frame_hybrid": {
@@ -4988,22 +4980,22 @@
         },
         "GMDCSA-24": {
           "event": {
-            "precision": 0.7619047619047619,
-            "recall": 1.0,
-            "f1": 0.8648648648648648,
-            "true_positives": 16,
-            "false_negatives": 0,
-            "false_positive_alerts": 5,
+            "precision": 0.7894736842105263,
+            "recall": 0.9375,
+            "f1": 0.8571428571428572,
+            "true_positives": 15,
+            "false_negatives": 1,
+            "false_positive_alerts": 4,
             "confusion_matrix_videos": {
-              "fall_detected": 16,
-              "fall_missed": 0,
-              "nonfall_alerted": 5,
-              "nonfall_clear": 15
+              "fall_detected": 15,
+              "fall_missed": 1,
+              "nonfall_alerted": 4,
+              "nonfall_clear": 16
             },
-            "false_positives_per_video_hour": 63.70064931833355,
+            "false_positives_per_video_hour": 50.96051945466684,
             "video_hours": 0.07849213553559431,
-            "latency_seconds_mean": 1.7596122258984512,
-            "latency_seconds_median": 1.4719993809376537,
+            "latency_seconds_mean": 1.7873496302581209,
+            "latency_seconds_median": 1.4923966415846897,
             "per_video": [
               {
                 "video_id": "gmdcsa-s4-adl-01",
@@ -5045,11 +5037,9 @@
               {
                 "video_id": "gmdcsa-s4-adl-06",
                 "label": "Non-fall",
-                "alerts": [
-                  5.8392984787620685
-                ],
+                "alerts": [],
                 "detected": null,
-                "false_positives": 1
+                "false_positives": 0
               },
               {
                 "video_id": "gmdcsa-s4-adl-07",
@@ -5167,10 +5157,8 @@
               {
                 "video_id": "gmdcsa-s4-fall-02",
                 "label": "Fall",
-                "alerts": [
-                  2.843551160503409
-                ],
-                "detected": true,
+                "alerts": [],
+                "detected": false,
                 "false_positives": 0
               },
               {
@@ -5303,16 +5291,16 @@
           },
           "event_ci95": {
             "precision": [
-              0.5624375,
-              0.9168981481481479
+              0.5882352941176471,
+              0.95
             ],
             "recall": [
-              1.0,
+              0.7997368421052632,
               1.0
             ],
             "f1": [
-              0.719948717948718,
-              0.9566471571906353
+              0.7058823529411764,
+              0.967741935483871
             ]
           },
           "frame_hybrid": {
@@ -5525,19 +5513,19 @@
         "persistence_seconds": 0.25
       },
       "event": {
-        "precision": 0.7333333333333333,
+        "precision": 0.75,
         "recall": 0.9166666666666666,
-        "f1": 0.8148148148148148,
+        "f1": 0.8250000000000001,
         "true_positives": 33,
         "false_negatives": 3,
-        "false_positive_alerts": 12,
+        "false_positive_alerts": 11,
         "confusion_matrix_videos": {
           "fall_detected": 33,
           "fall_missed": 3,
-          "nonfall_alerted": 12,
-          "nonfall_clear": 28
+          "nonfall_alerted": 11,
+          "nonfall_clear": 29
         },
-        "false_positives_per_video_hour": 73.86235458418665,
+        "false_positives_per_video_hour": 67.70715836883777,
         "video_hours": 0.16246435775781654,
         "latency_seconds_mean": 1.369139755368791,
         "latency_seconds_median": 1.3330000000000002,
@@ -5910,11 +5898,9 @@
           {
             "video_id": "gmdcsa-s4-adl-06",
             "label": "Non-fall",
-            "alerts": [
-              6.007094412059829
-            ],
+            "alerts": [],
             "detected": null,
-            "false_positives": 1
+            "false_positives": 0
           },
           {
             "video_id": "gmdcsa-s4-adl-07",
@@ -6168,16 +6154,16 @@
       },
       "event_ci95": {
         "precision": [
-          0.6,
-          0.85
+          0.6153409090909091,
+          0.8696209587513934
         ],
         "recall": [
           0.8204545454545454,
           1.0
         ],
         "f1": [
-          0.71636460554371,
-          0.8972153347320235
+          0.7272727272727273,
+          0.9056855345911947
         ]
       },
       "frame_hybrid": {
@@ -6399,19 +6385,19 @@
         },
         "GMDCSA-24": {
           "event": {
-            "precision": 0.7619047619047619,
+            "precision": 0.8,
             "recall": 1.0,
-            "f1": 0.8648648648648648,
+            "f1": 0.888888888888889,
             "true_positives": 16,
             "false_negatives": 0,
-            "false_positive_alerts": 5,
+            "false_positive_alerts": 4,
             "confusion_matrix_videos": {
               "fall_detected": 16,
               "fall_missed": 0,
-              "nonfall_alerted": 5,
-              "nonfall_clear": 15
+              "nonfall_alerted": 4,
+              "nonfall_clear": 16
             },
-            "false_positives_per_video_hour": 63.70064931833355,
+            "false_positives_per_video_hour": 50.96051945466684,
             "video_hours": 0.07849213553559431,
             "latency_seconds_mean": 1.502059078781465,
             "latency_seconds_median": 1.3676461983138557,
@@ -6456,11 +6442,9 @@
               {
                 "video_id": "gmdcsa-s4-adl-06",
                 "label": "Non-fall",
-                "alerts": [
-                  6.007094412059829
-                ],
+                "alerts": [],
                 "detected": null,
-                "false_positives": 1
+                "false_positives": 0
               },
               {
                 "video_id": "gmdcsa-s4-adl-07",
@@ -6714,16 +6698,16 @@
           },
           "event_ci95": {
             "precision": [
-              0.5624375,
-              0.9168981481481479
+              0.6111111111111112,
+              0.9523809523809523
             ],
             "recall": [
               1.0,
               1.0
             ],
             "f1": [
-              0.719948717948718,
-              0.9566471571906353
+              0.7586206896551725,
+              0.975609756097561
             ]
           },
           "frame_hybrid": {
@@ -6943,5 +6927,11 @@
         }
       }
     }
+  },
+  "repetition_config": {
+    "enabled": true,
+    "window_seconds": 3.5,
+    "min_amplitude": 0.06,
+    "min_reversals": 3
   }
 }

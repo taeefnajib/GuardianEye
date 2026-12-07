@@ -12,6 +12,9 @@ incident per continuous event:
 * ALERTED holds while the score stays elevated (no duplicate alerts for one
   continuous event); afterwards COOLDOWN suppresses new alerts until
   ``cooldown_seconds`` after the alert.
+* ``hold=True`` (e.g. repetitive exercise motion) keeps a persisted candidate
+  in FALL_CANDIDATE without alerting; when the hold lifts and the score is
+  still high, the alert is raised immediately (delayed, not cancelled).
 """
 
 from __future__ import annotations
@@ -45,6 +48,7 @@ class EventDecision:
     alert: bool = False                 # True exactly once per raised incident
     onset_timestamp: float | None = None
     peak_score: float | None = None
+    held: bool = False                  # an alert was due but held this frame
 
 
 class TemporalEventEngine:
@@ -65,7 +69,7 @@ class TemporalEventEngine:
             out.append(Transition(t, self.state, to, score))
             self.state = to
 
-    def update(self, score: float | None, media_timestamp: float) -> EventDecision:
+    def update(self, score: float | None, media_timestamp: float, hold: bool = False) -> EventDecision:
         cfg = self.config
         t = media_timestamp
         s = -1.0 if score is None else score   # missing evidence never advances an event
@@ -105,6 +109,8 @@ class TemporalEventEngine:
                     self._clear_candidate()
                     self._go(EventState.IDLE, t, score, transitions)
             elif self._candidate_since is not None and t - self._candidate_since >= cfg.persistence_seconds:
+                if hold:
+                    return EventDecision(state=self.state, transitions=transitions, held=True)
                 self._alert_time = t
                 alert = True
                 self._go(EventState.ALERTED, t, score, transitions)

@@ -78,3 +78,19 @@ def test_transitions_are_reported():
     assert (EventState.IDLE, EventState.POSSIBLE_EVENT) in seen
     assert (EventState.POSSIBLE_EVENT, EventState.FALL_CANDIDATE) in seen
     assert (EventState.FALL_CANDIDATE, EventState.ALERTED) in seen
+
+
+def test_hold_delays_alert_until_lifted():
+    from services.inference.config import EventConfig
+    from services.inference.events import EventState, TemporalEventEngine
+    eng = TemporalEventEngine(EventConfig(possible_threshold=0.5, candidate_threshold=0.7,
+                                          persistence_seconds=0.2, release_seconds=0.5, cooldown_seconds=5))
+    alerts, held = [], []
+    for i in range(30):
+        t = i * 0.1
+        d = eng.update(0.9, t, hold=t < 1.5)
+        held.append(d.held)
+        if d.alert:
+            alerts.append(round(t, 2))
+    assert alerts == [1.5]                 # raised as soon as the hold lifts, once
+    assert any(held) and eng.state == EventState.ALERTED

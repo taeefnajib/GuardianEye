@@ -156,6 +156,8 @@ class InferenceUpdate(BaseModel):
     event_state: str
     overlay: PoseOverlay
     processing_ms: float
+    repetition_count: int = 0          # shoulder up/down reversals in the recent window
+    repetitive_motion: bool = False    # exercise guard active: alerts are held
 
 
 class StateTransitionMessage(BaseModel):

@@ -69,6 +69,39 @@ this clip is in v5's training pool). `s01-kneel` peaks at 0.66, under the 0.8
 threshold but closer than the baseline's 0.28. Pick-up 0.15, sit-down 0.42.
 Falls alert at 3.7–4.4 s.
 
+### Exercise guard (repetitive-motion hold)
+
+`services/inference/repetition.py`, configured under `repetition:` in
+`configs/guardianeye.yaml`. It counts shoulder-height direction reversals
+of at least 0.06 body heights (smoothed keypoints, running-max body height)
+within the last 3.5 s. With 3 or more, the event engine holds a fall
+candidate instead of alerting. A hold delays an alert; it never cancels one.
+When the repetition ages out of the window and the score is still high, the
+alert fires at once.
+
+How the parameters were chosen: from development data only (GMDCSA-24
+exercise clips from subjects 1-3, and the 3 s before onset of every
+annotated fall, where at least 3 reversals occur in 1 of 158 falls).
+GMDCSA-24 subject 4 clip 06 was the false alarm that motivated the guard,
+so the subject 4 result is no longer fully independent.
+
+Effect, using the same models and thresholds, with vs without the guard:
+
+| | Falls alerted | Non-falls alerted | Falls delayed |
+| --- | --- | --- | --- |
+| Test (76 clips) | 33/36 → 33/36 | 12/40 → 11/40 (`gmdcsa-s4-adl-06` removed) | none |
+| Development (253 clips, in-sample models) | 120/122 → 120/122 | 0/131 → 0/131 | 5 falls, by 0.1–2.7 s |
+
+The deployed `hybrid_meta` test result with the guard: combined F1 0.83
+(previously 0.81) and 11 false positives. GMDCSA-24: 16/16 falls, 4 false
+positives (previously 5). CAUCAFall and URFD are unchanged.
+
+Push-up clips `s4-adl-05` and `s4-adl-07` still alert. The model scores high
+on the first descent to the floor, before three reversals have accumulated.
+Catching them would need a lower count, which would be tuned on test data
+and would delay more falls, so it was not changed. The guard only covers
+*repetitive* exercise: slow stretches or holds show no reversals.
+
 ### Alert threshold setting (dashboard → Settings)
 
 The alert threshold and persistence can be changed from the dashboard. The
