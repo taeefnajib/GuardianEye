@@ -10,25 +10,9 @@ const STATE_STYLE: Record<SystemState, string> = {
 };
 
 function Logo() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
-      <defs>
-        <linearGradient id="ge-g" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#2dd4bf" />
-          <stop offset="1" stopColor="#0ea5e9" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M16 3 4 8v7c0 7.2 5 12.6 12 14 7-1.4 12-6.8 12-14V8L16 3Z"
-        fill="none"
-        stroke="url(#ge-g)"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path d="M8.5 16c2-3.3 4.5-5 7.5-5s5.5 1.7 7.5 5c-2 3.3-4.5 5-7.5 5s-5.5-1.7-7.5-5Z" fill="none" stroke="#2dd4bf" strokeWidth="1.6" />
-      <circle cx="16" cy="16" r="2.4" fill="#2dd4bf" />
-    </svg>
-  );
+  // Generated from docs/assets/brand/guardianeye-mark.png by scripts/build_logo.py
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/logo.png" alt="" width={40} height={30} className="h-[30px] w-10 object-contain" />;
 }
 
 export function Header({
