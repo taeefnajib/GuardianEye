@@ -37,3 +37,6 @@ runs/
 Thumbs.db
 .vscode/
 .idea/
+
+# User alert-threshold overrides (local runtime state)
+artifacts/alert_settings.json

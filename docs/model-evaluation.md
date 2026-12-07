@@ -69,6 +69,27 @@ this clip is in v5's training pool). `s01-kneel` peaks at 0.66, under the 0.8
 threshold but closer than the baseline's 0.28. Pick-up 0.15, sit-down 0.42.
 Falls alert at 3.7–4.4 s.
 
+### Alert threshold setting (dashboard → Settings)
+
+The alert threshold and persistence can be changed from the dashboard. The
+defaults are the CV-tuned values (0.8, 0.25 s). Trade-off on all held-out
+test clips (36 falls, 40 non-falls), with persistence 0.25 s:
+
+| Threshold | Falls caught | Non-falls alerted | `s01-kneel` | GMDCSA `s4-adl-10` (bed) | URFD adl-33/34/35 |
+| --- | --- | --- | --- | --- | --- |
+| 0.60 | 35/36 | 14/40 | alerts | alerts | 3 alert |
+| 0.70 | 34/36 | 12/40 | quiet | alerts | 3 alert |
+| **0.80 (default)** | 33/36 | 12/40 | quiet | alerts | 3 alert |
+| 0.85 | 32/36 | 11/40 | quiet | alerts | 3 alert |
+| 0.88 | 28/36 | 7/40 | quiet | alerts | 1 alerts |
+| 0.90 | 24/36 | 5/40 | quiet | alerts | quiet |
+| 0.92 | 14/36 | 0/40 | quiet | quiet | quiet |
+
+The remaining false alarms score as high as real falls (about 0.90–0.92 vs
+0.93), so a threshold high enough to silence them misses a third or more of
+real falls. (This table was computed on the test clips, so it describes the
+trade-off; it was not used to choose the default.)
+
 **Restore the baseline:** `git checkout baseline-caucafall-only`, copy the
 weights back from `artifacts/checkpoints/backup-baseline-caucafall-only/`,
 and set `sampling.target_fps: 8` (included in the backed-up config).

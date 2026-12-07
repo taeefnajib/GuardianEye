@@ -143,3 +143,13 @@ export type ServerMessage =
   | { type: "potential_fall"; incident: Incident }
   | { type: "session_status"; session: SessionInfo }
   | { type: "error"; message: string };
+
+// User-adjustable alert settings (services/api/settings.py).
+export interface AlertSettings {
+  candidate_threshold: number;
+  possible_threshold: number;
+  persistence_seconds: number;
+  cooldown_seconds: number;
+  is_default: boolean;
+  defaults: { candidate_threshold: number; possible_threshold: number; persistence_seconds: number };
+}

@@ -24,11 +24,12 @@ from pathlib import Path
 
 import numpy as np
 
-from services.inference.config import GuardianEyeConfig
+from services.inference.config import EventConfig, GuardianEyeConfig
 from services.inference.pipeline import FrameAnalysis, ModelBundle, VideoAnalyzer
 from services.inference.video_io import VideoReadError
 
 from .db import IncidentStore
+from .settings import SettingsStore
 from .schemas import (
     Incident,
     IncidentStatus,
@@ -62,6 +63,7 @@ class Session:
     stop_event: threading.Event = field(default_factory=threading.Event)
     playback_changed: threading.Condition = field(default_factory=threading.Condition)
     thread: threading.Thread | None = None
+    events: EventConfig | None = None          # alert settings captured at start
 
     def info(self) -> SessionInfo:
         return SessionInfo(
@@ -97,9 +99,8 @@ def build_overlay(analysis: FrameAnalysis) -> PoseOverlay:
     )
 
 
-def evidence_summary(analysis: FrameAnalysis, config: GuardianEyeConfig, pose_kind: str) -> str:
+def evidence_summary(analysis: FrameAnalysis, ev: EventConfig, pose_kind: str) -> str:
     """Plain-language summary built only from model outputs."""
-    ev = config.events
     parts = [
         f"Hybrid detection score {analysis.fusion.hybrid_score:.2f} stayed at or above the "
         f"candidate threshold ({ev.candidate_threshold:.2f}) for at least {ev.persistence_seconds:.1f} s "
@@ -126,10 +127,12 @@ def evidence_summary(analysis: FrameAnalysis, config: GuardianEyeConfig, pose_ki
 
 
 class SessionManager:
-    def __init__(self, models: ModelBundle, store: IncidentStore, config: GuardianEyeConfig) -> None:
+    def __init__(self, models: ModelBundle, store: IncidentStore, config: GuardianEyeConfig,
+                 settings: SettingsStore | None = None) -> None:
         self.models = models
         self.store = store
         self.config = config
+        self.settings = settings
         self.sessions: dict[str, Session] = {}
         self._loop: asyncio.AbstractEventLoop | None = None
         self._lock = threading.Lock()
@@ -191,7 +194,10 @@ class SessionManager:
 
     def _run(self, session: Session) -> None:
         log.info("analysis start session=%s video=%s", session.session_id, session.video_id)
-        analyzer = VideoAnalyzer(self.models)
+        session.events = self.settings.events() if self.settings else self.config.events
+        analyzer = VideoAnalyzer(self.models, session.events)
+        log.info("alert settings session=%s candidate=%.2f persistence=%.2f", session.session_id,
+                 session.events.candidate_threshold, session.events.persistence_seconds)
         target_fps = self.config.sampling.target_fps
         try:
             for analysis in self._iter_paced(analyzer, session, target_fps):
@@ -260,7 +266,7 @@ class SessionManager:
             fusion_method=a.fusion.method,
             contributing_branches=list(a.fusion.contributing),
             pose_scorer=self.models.pose_kind,
-            evidence_summary=evidence_summary(a, self.config, self.models.pose_kind),
+            evidence_summary=evidence_summary(a, session.events or self.config.events, self.models.pose_kind),
             status=IncidentStatus.AWAITING_REVIEW,
             notification_mode=NotificationStatus.SIMULATED if mode == "simulated" else NotificationStatus.NOT_CONFIGURED,
             config_fingerprint=self.config.fingerprint(),

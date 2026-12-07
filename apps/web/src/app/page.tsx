@@ -5,12 +5,13 @@ import { CameraPanel } from "@/components/CameraPanel";
 import { DetectionActivity } from "@/components/DetectionActivity";
 import { Header, type SystemState } from "@/components/Header";
 import { IncidentPanel } from "@/components/IncidentPanel";
+import { SettingsPanel } from "@/components/SettingsPanel";
 import { StatusPanel } from "@/components/StatusPanel";
 import { VideoLibrary } from "@/components/VideoLibrary";
 import { useMonitoringSession } from "@/hooks/useMonitoringSession";
 import { api, ApiError } from "@/lib/api";
 import { formatTime } from "@/lib/format";
-import type { SystemStatus, VideoSummary } from "@/lib/types";
+import type { AlertSettings, SystemStatus, VideoSummary } from "@/lib/types";
 
 export default function Dashboard() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -21,6 +22,17 @@ export default function Dashboard() {
   const [videosError, setVideosError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [settings, setSettings] = useState<AlertSettings | null>(null);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+
+  const openSettings = async () => {
+    try {
+      setSettingsError(null);
+      setSettings(await api.settings());
+    } catch (e) {
+      setSettingsError(e instanceof ApiError ? e.message : "Could not load settings");
+    }
+  };
 
   const monitor = useMonitoringSession(videoRef, selectedId);
   const selected = useMemo(() => videos.find((v) => v.video_id === selectedId) ?? null, [videos, selectedId]);
@@ -96,7 +108,33 @@ export default function Dashboard() {
       <Header
         state={systemState}
         detail={statusError ?? (status?.state === "error" ? status.pose.detail : monitor.error ?? undefined)}
+        onOpenSettings={statusError ? undefined : openSettings}
       />
+
+      {settings && (
+        <SettingsPanel
+          initial={settings}
+          onClose={() => setSettings(null)}
+          onSaved={(s) =>
+            setStatus((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    thresholds: {
+                      ...prev.thresholds,
+                      possible: s.possible_threshold,
+                      candidate: s.candidate_threshold,
+                      persistence_seconds: s.persistence_seconds,
+                    },
+                  }
+                : prev,
+            )
+          }
+        />
+      )}
+      {settingsError && (
+        <div className="border-b border-ink-700 bg-ink-900 px-6 py-2 text-xs text-alert">{settingsError}</div>
+      )}
 
       {activeAlert && (
         <div

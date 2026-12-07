@@ -1,4 +1,5 @@
 import type {
+  AlertSettings,
   Incident,
   ReviewerFeedback,
   SessionInfo,
@@ -63,6 +64,13 @@ export const api = {
     request<SessionInfo>(`/api/sessions/${sessionId}/stop`, { method: "POST" }),
   acknowledge: (incidentId: string) =>
     request<Incident>(`/api/incidents/${incidentId}/acknowledge`, { method: "POST" }),
+  settings: () => request<AlertSettings>("/api/settings"),
+  updateSettings: (candidate_threshold: number, persistence_seconds: number) =>
+    request<AlertSettings>("/api/settings", {
+      method: "PUT",
+      body: JSON.stringify({ candidate_threshold, persistence_seconds }),
+    }),
+  resetSettings: () => request<AlertSettings>("/api/settings/reset", { method: "POST" }),
   feedback: (incidentId: string, feedback: ReviewerFeedback, note?: string) =>
     request<Incident>(`/api/incidents/${incidentId}/feedback`, {
       method: "POST",

@@ -67,6 +67,7 @@ def client(tmp_path, fixture_video, monkeypatch):
     """))
     monkeypatch.setenv("GUARDIANEYE_CONFIG", str(cfg_file))
     monkeypatch.setenv("GUARDIANEYE_SKIP_MODEL_LOAD", "1")
+    monkeypatch.setenv("GUARDIANEYE_SETTINGS_PATH", str(tmp_path / "alert_settings.json"))
     config_module.get_config.cache_clear()
 
     from services.api import main
@@ -166,4 +167,41 @@ def test_lookahead_gate_blocks_analysis_until_playback(client):
     # Playback is at 0 s, so analysis must not run beyond the 3 s look-ahead.
     assert info["status"] == "running"
     assert info["analysed_until_seconds"] <= 3.0 + 1e-6
+    client.post(f"/api/sessions/{sid}/stop")
+
+
+def test_alert_settings_update_validate_persist_and_reset(client, tmp_path):
+    base = client.get("/api/settings").json()
+    assert base["is_default"] is True
+    assert base["candidate_threshold"] == base["defaults"]["candidate_threshold"]
+
+    r = client.put("/api/settings", json={"candidate_threshold": 0.9, "persistence_seconds": 1.0})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["candidate_threshold"] == 0.9 and body["persistence_seconds"] == 1.0
+    assert body["possible_threshold"] == 0.8 and body["is_default"] is False
+    assert (tmp_path / "alert_settings.json").exists()
+    assert client.get("/api/status").json()["thresholds"]["candidate"] == 0.9
+
+    # out-of-range values are rejected
+    assert client.put("/api/settings", json={"candidate_threshold": 1.5, "persistence_seconds": 1}).status_code == 422
+    assert client.put("/api/settings", json={"candidate_threshold": 0.8, "persistence_seconds": -1}).status_code == 422
+
+    reset = client.post("/api/settings/reset").json()
+    assert reset["is_default"] is True and not (tmp_path / "alert_settings.json").exists()
+
+
+def test_session_uses_settings_captured_at_start(client):
+    from services.api import main
+
+    client.put("/api/settings", json={"candidate_threshold": 0.95, "persistence_seconds": 0.5})
+    sid = client.post("/api/sessions", json={"video_id": "fx-001"}).json()["session_id"]
+    client.post(f"/api/sessions/{sid}/start")
+    session = main.state.sessions.sessions[sid]
+    import time
+    for _ in range(50):
+        if session.events is not None:
+            break
+        time.sleep(0.05)
+    assert session.events is not None and session.events.candidate_threshold == 0.95
     client.post(f"/api/sessions/{sid}/stop")

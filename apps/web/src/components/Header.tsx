@@ -31,7 +31,15 @@ function Logo() {
   );
 }
 
-export function Header({ state, detail }: { state: SystemState; detail?: string }) {
+export function Header({
+  state,
+  detail,
+  onOpenSettings,
+}: {
+  state: SystemState;
+  detail?: string;
+  onOpenSettings?: () => void;
+}) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-700 bg-ink-900/80 px-6 py-3 backdrop-blur">
       <div className="flex items-center gap-3">
@@ -56,6 +64,19 @@ export function Header({ state, detail }: { state: SystemState; detail?: string 
           <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
           {state}
         </span>
+        {onOpenSettings && (
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="flex items-center gap-1.5 rounded-md border border-ink-600 px-2.5 py-1 font-medium text-ink-200 hover:bg-ink-800"
+            title="Alert threshold settings"
+          >
+            <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+              <path d="M3 5h8.3a2.5 2.5 0 0 1 4.9 0H17v1.5h-.8a2.5 2.5 0 0 1-4.9 0H3V5Zm0 8.5h.8a2.5 2.5 0 0 1 4.9 0H17V15H8.7a2.5 2.5 0 0 1-4.9 0H3v-1.5Z" />
+            </svg>
+            Settings
+          </button>
+        )}
       </div>
     </header>
   );

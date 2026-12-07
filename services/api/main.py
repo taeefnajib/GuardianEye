@@ -32,6 +32,7 @@ from .schemas import (
     VideoSummary,
 )
 from .sessions import SessionManager
+from .settings import AlertSettings, AlertSettingsUpdate, SettingsStore
 
 logging.basicConfig(
     level=os.environ.get("GUARDIANEYE_LOG_LEVEL", "INFO"),
@@ -51,7 +52,11 @@ class AppState:
             resolve_path("data/processed/thumbnails"),
         )
         self.store = IncidentStore(resolve_path(self.config.paths.database))
-        self.sessions = SessionManager(self.models, self.store, self.config)
+        self.settings = SettingsStore(
+            resolve_path(os.environ.get("GUARDIANEYE_SETTINGS_PATH", "artifacts/alert_settings.json")),
+            self.config.events,
+        )
+        self.sessions = SessionManager(self.models, self.store, self.config, self.settings)
 
 
 state: AppState | None = None
@@ -111,15 +116,33 @@ def system_status() -> SystemStatus:
                        else "weighted"),
         sampling_fps=cfg.sampling.target_fps,
         config_fingerprint=cfg.fingerprint(),
-        thresholds={
-            "possible": cfg.events.possible_threshold,
-            "candidate": cfg.events.candidate_threshold,
-            "persistence_seconds": cfg.events.persistence_seconds,
-            "cooldown_seconds": cfg.events.cooldown_seconds,
+        thresholds={   # the active alert settings (user overrides or tuned defaults)
+            "possible": (ev := s.settings.events()).possible_threshold,
+            "candidate": ev.candidate_threshold,
+            "persistence_seconds": ev.persistence_seconds,
+            "cooldown_seconds": ev.cooldown_seconds,
         },
         skeleton=[(COCO_KEYPOINTS.index(a), COCO_KEYPOINTS.index(b)) for a, b in SKELETON_EDGES],
         keypoint_names=list(m.pose_adapter.keypoint_names if m.pose_adapter else COCO_KEYPOINTS),
     )
+
+
+# ---- alert settings -----------------------------------------------------------
+
+
+@app.get("/api/settings", response_model=AlertSettings)
+def get_settings() -> AlertSettings:
+    return _state().settings.get()
+
+
+@app.put("/api/settings", response_model=AlertSettings)
+def update_settings(body: AlertSettingsUpdate) -> AlertSettings:
+    return _state().settings.update(body)
+
+
+@app.post("/api/settings/reset", response_model=AlertSettings)
+def reset_settings() -> AlertSettings:
+    return _state().settings.reset()
 
 
 # ---- videos -------------------------------------------------------------------

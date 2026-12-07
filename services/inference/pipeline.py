@@ -12,7 +12,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 
-from .config import GuardianEyeConfig, resolve_device, resolve_path
+from .config import EventConfig, GuardianEyeConfig, resolve_device, resolve_path
 from .events import EventState, TemporalEventEngine, Transition
 from .features import PoseWindow, frame_features
 from .fusion import FusionResult, ScoreFusion
@@ -109,16 +109,17 @@ class ModelBundle:
 class VideoAnalyzer:
     """Per-video temporal state wrapped around the shared models."""
 
-    def __init__(self, models: ModelBundle) -> None:
+    def __init__(self, models: ModelBundle, events: EventConfig | None = None) -> None:
         cfg = models.config
         self.models = models
+        self.events = events or cfg.events
         self.window = PoseWindow(cfg.pose.window_seconds)
         self.fusion = ScoreFusion(
             cfg.fusion.pose_weight,
             cfg.fusion.video_weight,
             resolve_path(cfg.fusion.meta_model_path) if cfg.fusion.meta_model_path else None,
         )
-        self.engine = TemporalEventEngine(cfg.events)
+        self.engine = TemporalEventEngine(self.events)
         self.pose_scorer = models.pose_factory.create()
         self.pose_scorer.reset()
         self.video_clf: TemporalVideoClassifier | None = None
