@@ -1,0 +1,11 @@
+video_id,label,why
+caucafall-s01-fall-backwards,Fall,backward fall (CAUCAFall)
+caucafall-s09-fall-forward,Fall,forward fall (CAUCAFall)
+caucafall-s01-fall-sitting,Fall,fall from sitting (CAUCAFall)
+gmdcsa-s4-fall-03,Fall,fall in a home setting (GMDCSA-24)
+gmdcsa-s4-fall-06,Fall,fall in a home setting (GMDCSA-24)
+caucafall-s01-kneel,Non-fall,kneeling: a hard negative that used to raise false alarms
+caucafall-s09-pick-up-object,Non-fall,bending to pick something up (hard negative)
+caucafall-s01-sit-down,Non-fall,sitting down (hard negative)
+gmdcsa-s4-adl-16,Non-fall,deliberately lying down on a bed
+gmdcsa-s4-adl-06,Non-fall,push-ups: handled by the repetitive-motion guard

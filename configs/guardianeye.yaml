@@ -8,6 +8,9 @@ paths:
   video_catalogue: data/manifests/videos.csv
   video_root: data
   database: artifacts/guardianeye.sqlite3
+  # Curated showcase: 5 falls + 5 non-falls, all from held-out test subjects and
+  # CC BY 4.0 datasets. Set to null to show the full catalogue.
+  showcase_list: data/manifests/showcase.csv
 
 sampling:
   # Frames per second analysed from the source video (not the playback fps).

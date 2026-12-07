@@ -10,6 +10,7 @@ import { StatusPanel } from "@/components/StatusPanel";
 import { VideoLibrary } from "@/components/VideoLibrary";
 import { useMonitoringSession } from "@/hooks/useMonitoringSession";
 import { api, ApiError } from "@/lib/api";
+import { shuffled, STATIC_DEMO } from "@/lib/demo";
 import { formatTime } from "@/lib/format";
 import type { AlertSettings, SystemStatus, VideoSummary } from "@/lib/types";
 
@@ -51,7 +52,8 @@ export default function Dashboard() {
         setStatusError(null);
         if (reloadVideosRef.current) {
           try {
-            const list = await api.videos();
+            // Random order on every visit, so falls and non-falls are not grouped.
+            const list = shuffled(await api.videos());
             if (cancelled) return;
             reloadVideosRef.current = false;
             setVideos(list);
@@ -108,8 +110,17 @@ export default function Dashboard() {
       <Header
         state={systemState}
         detail={statusError ?? (status?.state === "error" ? status.pose.detail : monitor.error ?? undefined)}
-        onOpenSettings={statusError ? undefined : openSettings}
+        onOpenSettings={statusError || STATIC_DEMO ? undefined : openSettings}
       />
+
+      {STATIC_DEMO && (
+        <div className="border-b border-signal/30 bg-signal/10 px-6 py-2 text-xs text-ink-200">
+          <strong className="font-semibold text-signal">Showcase mode.</strong> This hosted demo replays model outputs
+          recorded from the GuardianEye pipeline on these clips (held-out test subjects), revealed in sync with
+          playback. Live inference and alert settings need the local inference service. Reviews are kept in this tab
+          only.
+        </div>
+      )}
 
       {settings && (
         <SettingsPanel

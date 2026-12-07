@@ -56,8 +56,11 @@ def _label(value: str) -> ActivityLabel:
 
 
 class VideoCatalogue:
-    def __init__(self, manifest_path: Path, video_root: Path, thumbnail_dir: Path) -> None:
+    def __init__(self, manifest_path: Path, video_root: Path, thumbnail_dir: Path,
+                 showcase_path: Path | None = None) -> None:
         self.manifest_path = manifest_path
+        self.showcase_path = showcase_path
+        self.showcase: list[str] | None = None
         self.video_root = video_root
         self.thumbnail_dir = thumbnail_dir
         self._entries: dict[str, CatalogueEntry] = {}
@@ -80,7 +83,18 @@ class VideoCatalogue:
         if "demo_path" not in df.columns:
             self.load_error = "Manifest has no demo_path column; run scripts/prepare_demo_videos.py"
             return
-        for _, row in df[df["demo_path"].str.strip() != ""].iterrows():
+        rows = df[df["demo_path"].str.strip() != ""]
+        self.showcase = None
+        if self.showcase_path is not None:
+            if self.showcase_path.exists():
+                self.showcase = pd.read_csv(self.showcase_path, dtype=str)["video_id"].str.strip().tolist()
+                rows = rows[rows["video_id"].isin(self.showcase)]
+                missing = sorted(set(self.showcase) - set(rows["video_id"]))
+                if missing:
+                    log.warning("Showcase videos not in manifest: %s", ", ".join(missing))
+            else:
+                log.warning("Showcase list %s not found; showing the full catalogue", self.showcase_path)
+        for _, row in rows.iterrows():
             entry = self._build_entry(row)
             self._entries[entry.summary.video_id] = entry
 
@@ -125,6 +139,9 @@ class VideoCatalogue:
         return CatalogueEntry(summary, path if available else None)
 
     def list(self) -> list[VideoSummary]:
+        if self.showcase is not None:
+            pos = {v: i for i, v in enumerate(self.showcase)}
+            return [e.summary for e in sorted(self._entries.values(), key=lambda e: pos.get(e.summary.video_id, 1e9))]
         # Held-out clips first: demoing on training subjects overstates performance.
         order = {"test": 0, "external": 1, "validation": 2, "train": 3}
         return [e.summary for e in sorted(

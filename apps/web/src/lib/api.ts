@@ -7,10 +7,12 @@ import type {
   VideoSummary,
 } from "./types";
 
+import { STATIC_DEMO } from "./demo";
+
 export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
 export function apiUrl(path: string): string {
-  return `${API_BASE}${path}`;
+  return STATIC_DEMO ? path : `${API_BASE}${path}`;
 }
 
 export function wsUrl(path: string): string {
@@ -50,7 +52,51 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export const api = {
+// ---- static showcase: recorded outputs, reviews kept in this browser tab only ----
+const staticIncidents = new Map<string, Incident>();
+
+/** Static mode: make recorded incidents reviewable (reviews live only in this tab). */
+export function registerIncidents(incidents: Incident[]): Incident[] {
+  return incidents.map((i) => {
+    const known = staticIncidents.get(i.incident_id) ?? i;
+    staticIncidents.set(i.incident_id, known);
+    return known;
+  });
+}
+
+async function staticJson<T>(path: string): Promise<T> {
+  const res = await fetch(path);
+  if (!res.ok) throw new ApiError(res.status, `Could not load ${path}`);
+  return (await res.json()) as T;
+}
+
+function staticUnavailable(): never {
+  throw new ApiError(501, "Not available in the static showcase (needs the live inference service)");
+}
+
+function review(incidentId: string, change: Partial<Incident>): Promise<Incident> {
+  const current = staticIncidents.get(incidentId);
+  if (!current) return Promise.reject(new ApiError(404, "Incident not found"));
+  const updated: Incident = { ...current, ...change, status: "acknowledged", reviewed_at: new Date().toISOString() };
+  staticIncidents.set(incidentId, updated);
+  return Promise.resolve(updated);
+}
+
+const staticApi = {
+  status: () => staticJson<SystemStatus>("/showcase/status.json"),
+  videos: () => staticJson<VideoSummary[]>("/showcase/videos.json"),
+  createSession: (): Promise<SessionInfo> => staticUnavailable(),
+  startSession: (): Promise<SessionInfo> => staticUnavailable(),
+  stopSession: (): Promise<SessionInfo> => Promise.resolve({} as SessionInfo),
+  acknowledge: (incidentId: string) => review(incidentId, {}),
+  settings: (): Promise<AlertSettings> => staticUnavailable(),
+  updateSettings: (): Promise<AlertSettings> => staticUnavailable(),
+  resetSettings: (): Promise<AlertSettings> => staticUnavailable(),
+  feedback: (incidentId: string, feedback: ReviewerFeedback, note?: string) =>
+    review(incidentId, { feedback, feedback_note: note ?? null }),
+};
+
+const liveApi = {
   status: () => request<SystemStatus>("/api/status"),
   videos: () => request<VideoSummary[]>("/api/videos"),
   createSession: (videoId: string) =>
@@ -77,3 +123,5 @@ export const api = {
       body: JSON.stringify({ feedback, note }),
     }),
 };
+
+export const api: typeof liveApi = STATIC_DEMO ? (staticApi as unknown as typeof liveApi) : liveApi;

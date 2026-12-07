@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { api, ApiError, wsUrl } from "@/lib/api";
+import { api, ApiError, registerIncidents, wsUrl } from "@/lib/api";
+import { loadRecording, STATIC_DEMO } from "@/lib/demo";
 import type {
   Incident,
   InferenceUpdate,
@@ -72,7 +73,7 @@ export function useMonitoringSession(videoRef: RefObject<HTMLVideoElement | null
     wsRef.current = null;
     const sid = sessionIdRef.current;
     sessionIdRef.current = null;
-    if (sid) api.stopSession(sid).catch(() => undefined);
+    if (sid && !STATIC_DEMO) api.stopSession(sid).catch(() => undefined);
     dataRef.current = { updates: [], transitions: [] };
     incidentsRef.current = [];
   }, []);
@@ -137,6 +138,22 @@ export function useMonitoringSession(videoRef: RefObject<HTMLVideoElement | null
     if (!videoId || sessionIdRef.current) return;
     setPhase("starting");
     setError(null);
+    if (STATIC_DEMO) {
+      // Replay recorded pipeline output; the reveal loop below still gates it on playback time.
+      try {
+        const rec = await loadRecording(videoId);
+        sessionIdRef.current = `recorded-${videoId}`;
+        dataRef.current = { updates: rec.updates, transitions: rec.transitions };
+        incidentsRef.current = registerIncidents(rec.incidents);
+        setAnalysedUntil(rec.updates.at(-1)?.media_timestamp_seconds ?? 0);
+        setPhase("monitoring");
+      } catch (e) {
+        sessionIdRef.current = null;
+        setPhase("error");
+        setError(e instanceof Error ? e.message : "Could not load recorded analysis");
+      }
+      return;
+    }
     try {
       const created = await api.createSession(videoId);
       sessionIdRef.current = created.session_id;

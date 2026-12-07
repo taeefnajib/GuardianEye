@@ -205,3 +205,19 @@ def test_session_uses_settings_captured_at_start(client):
         time.sleep(0.05)
     assert session.events is not None and session.events.candidate_threshold == 0.95
     client.post(f"/api/sessions/{sid}/stop")
+
+
+def test_catalogue_showcase_filter(tmp_path, fixture_video):
+    from services.api.catalogue import VideoCatalogue
+    manifest = tmp_path / "m.csv"
+    manifest.write_text(
+        "video_id,title,demo_path,activity_label\n"
+        f"a,A,{fixture_video.name},Fall\nb,B,{fixture_video.name},Non-fall\nc,C,{fixture_video.name},Fall\n"
+    )
+    show = tmp_path / "show.csv"
+    show.write_text("video_id\nc\na\nmissing\n")
+    cat = VideoCatalogue(manifest, fixture_video.parent, tmp_path / "thumbs", show)
+    assert [v.video_id for v in cat.list()] == ["c", "a"]
+    assert cat.get("b") is None
+    full = VideoCatalogue(manifest, fixture_video.parent, tmp_path / "thumbs", None)
+    assert len(full.list()) == 3

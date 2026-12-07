@@ -30,6 +30,8 @@ class PathsConfig(BaseModel):
     video_catalogue: str = "data/manifests/videos.csv"
     video_root: str = "data"
     database: str = "artifacts/guardianeye.sqlite3"
+    # Optional list of video_ids to show (a curated showcase); null shows the full catalogue.
+    showcase_list: str | None = None
 
 
 class SamplingConfig(BaseModel):

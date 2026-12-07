@@ -1,0 +1,113 @@
+{
+ "api_version": "1",
+ "state": "ready",
+ "demo_mode": true,
+ "notification_mode": "simulated",
+ "pose": {
+  "name": "pose",
+  "available": true,
+  "detail": "Recorded outputs \u00b7 yolo11n-pose.pt on cuda:0",
+  "version": "yolo11n-pose.pt"
+ },
+ "pose_scorer": "sequence",
+ "video_classifier": {
+  "name": "video_classifier",
+  "available": true,
+  "detail": "Recorded outputs \u00b7 CNN-LSTM on cuda:0",
+  "version": "cnn_lstm-person_crop-cv-202612061612"
+ },
+ "fusion_method": "meta",
+ "sampling_fps": 16.0,
+ "config_fingerprint": "176db1632e61",
+ "thresholds": {
+  "possible": 0.7,
+  "candidate": 0.8,
+  "persistence_seconds": 0.25,
+  "cooldown_seconds": 8.0
+ },
+ "skeleton": [
+  [
+   5,
+   6
+  ],
+  [
+   11,
+   12
+  ],
+  [
+   5,
+   11
+  ],
+  [
+   6,
+   12
+  ],
+  [
+   5,
+   7
+  ],
+  [
+   7,
+   9
+  ],
+  [
+   6,
+   8
+  ],
+  [
+   8,
+   10
+  ],
+  [
+   11,
+   13
+  ],
+  [
+   13,
+   15
+  ],
+  [
+   12,
+   14
+  ],
+  [
+   14,
+   16
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   2
+  ],
+  [
+   1,
+   3
+  ],
+  [
+   2,
+   4
+  ]
+ ],
+ "keypoint_names": [
+  "nose",
+  "left_eye",
+  "right_eye",
+  "left_ear",
+  "right_ear",
+  "left_shoulder",
+  "right_shoulder",
+  "left_elbow",
+  "right_elbow",
+  "left_wrist",
+  "right_wrist",
+  "left_hip",
+  "right_hip",
+  "left_knee",
+  "right_knee",
+  "left_ankle",
+  "right_ankle"
+ ]
+}

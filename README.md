@@ -80,6 +80,15 @@ branch only (the UI says so). Nothing is faked.
 cd apps/web && npx tsc --noEmit && npm run lint && npm run build
 ```
 
+## Showcase and hosting
+
+The dashboard lists a curated showcase of 10 held-out test clips (5 falls,
+5 non-falls, in random order). It is configured by `paths.showcase_list`;
+set that key to `null` for the full catalogue. To host on Vercel, build with
+`NEXT_PUBLIC_DEMO_MODE=static`. The UI then replays model outputs recorded
+from the real pipeline (`scripts/export_showcase.py`). See
+[docs/deployment.md](docs/deployment.md).
+
 ## Documentation
 
 - [Architecture & playback alignment](docs/architecture.md)
@@ -88,6 +97,8 @@ cd apps/web && npx tsc --noEmit && npm run lint && npm run build
 - [Model evaluation](docs/model-evaluation.md)
 - [Privacy, safety & limitations](docs/privacy-and-safety.md)
 - [Demo walkthrough](docs/demo-walkthrough.md)
+- [Deployment (static showcase on Vercel)](docs/deployment.md)
+- [Article: building GuardianEye](docs/article/building-guardianeye.md)
 
 ## Dataset attribution
 

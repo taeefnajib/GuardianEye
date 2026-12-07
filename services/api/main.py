@@ -50,6 +50,7 @@ class AppState:
             resolve_path(self.config.paths.video_catalogue),
             resolve_path(self.config.paths.video_root),
             resolve_path("data/processed/thumbnails"),
+            resolve_path(self.config.paths.showcase_list) if self.config.paths.showcase_list else None,
         )
         self.store = IncidentStore(resolve_path(self.config.paths.database))
         self.settings = SettingsStore(
