@@ -1,0 +1,43 @@
+{
+  "release_tag": "models-v1",
+  "created_at": "2026-12-08T13:36:32+00:00",
+  "destination": "artifacts/checkpoints",
+  "trained_with": {
+    "torch": "2.14.1+cu126",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "ultralytics": "8.4.228"
+  },
+  "files": [
+    {
+      "name": "video_cnn_lstm.pt",
+      "size": 5280375,
+      "sha256": "5432fea610698ae718b1743ca0a77b4d60af6c7c6917f3b7cc7c98ee8d9497bb",
+      "url": "https://github.com/taeefnajib/GuardianEye/releases/download/models-v1/video_cnn_lstm.pt"
+    },
+    {
+      "name": "pose_skeleton_gru.pt",
+      "size": 199923,
+      "sha256": "788057fb5b450ef04a065ff0c59fccd9531d6f84250d453c6148b4ab84da6b5d",
+      "url": "https://github.com/taeefnajib/GuardianEye/releases/download/models-v1/pose_skeleton_gru.pt"
+    },
+    {
+      "name": "pose_classifier.joblib",
+      "size": 436028,
+      "sha256": "c71d75b8c28969dabf47fa38a72befe1cf3cc02d287f4f60d119850641b8112b",
+      "url": "https://github.com/taeefnajib/GuardianEye/releases/download/models-v1/pose_classifier.joblib"
+    },
+    {
+      "name": "fusion_meta.json",
+      "size": 185,
+      "sha256": "920f7da7fe3ab09d451ad896cd224297d3e8d4b103a844e2daba23747f535e9c",
+      "url": "https://github.com/taeefnajib/GuardianEye/releases/download/models-v1/fusion_meta.json"
+    },
+    {
+      "name": "yolo11n-pose.pt",
+      "size": 6255593,
+      "sha256": "869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0",
+      "url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n-pose.pt"
+    }
+  ]
+}

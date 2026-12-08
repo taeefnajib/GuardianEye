@@ -72,7 +72,9 @@ NEXT_PUBLIC_DEMO_MODE=static npx next build && npx next start -p 3001
 ## Live mode with a hosted backend (optional, not set up)
 
 To run live inference online, host the FastAPI service on a machine with a
-GPU (or a CPU with lower fps). Then set `NEXT_PUBLIC_API_URL` to its URL and
+GPU (or a CPU with lower fps). On that machine, `python scripts/bootstrap.py`
+fetches the trained checkpoints (hash-verified) and the showcase clips; no
+dataset is needed. Then set `NEXT_PUBLIC_API_URL` to its URL and
 `GUARDIANEYE_CORS_ORIGINS` to the Vercel domain, and leave
 `NEXT_PUBLIC_DEMO_MODE` unset. Before doing this, add authentication and
 rate limiting: the API currently assumes a trusted local network.

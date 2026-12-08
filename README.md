@@ -100,7 +100,66 @@ uv venv .venv --python 3.11
 uv pip install --python .venv/Scripts/python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu126
 uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 
-# 2. Datasets → manifest → splits → browser-playable MP4s
+# 2. Trained checkpoints (~12 MB, SHA-256 verified) + the 10 showcase clips
+.venv/Scripts/python scripts/bootstrap.py
+
+# 3. Run
+.venv/Scripts/python -m uvicorn services.api.main:app --port 8000
+cd apps/web && npm install && npm run dev      # http://localhost:3000
+```
+
+Open http://localhost:3000, pick a clip from the **Test video library** and press **Play & monitor**. You don't need
+any dataset for this: the showcase clips are committed and the models come from the release.
+
+### Trained checkpoints
+
+Model weights are not committed to Git. They are published as assets of the
+[`models-v1` GitHub Release](https://github.com/taeefnajib/GuardianEye/releases/tag/models-v1), and
+[`configs/checkpoints.json`](configs/checkpoints.json) records the SHA-256 of each file. `scripts/bootstrap.py`
+downloads them into `artifacts/checkpoints/` and rejects any file whose hash doesn't match. The pose weights
+(`yolo11n-pose.pt`) come from Ultralytics' official release and are hash-checked the same way.
+
+| File | Role |
+|---|---|
+| `video_cnn_lstm.pt` | Video branch: CNN-LSTM on person crops |
+| `pose_skeleton_gru.pt` | Pose branch: skeleton-sequence GRU |
+| `pose_classifier.joblib` | Pose branch fallback: window-feature classifier |
+| `fusion_meta.json` | Logistic fusion of the two branches |
+| `yolo11n-pose.pt` | Person detection and keypoints (Ultralytics) |
+
+These are byte-identical to the checkpoints behind
+[`artifacts/metrics/evaluation_test.json`](artifacts/metrics/evaluation_test.json). Re-running the held-out evaluation
+with them reproduces that file exactly. They were written with torch 2.14.1, scikit-learn 1.9.1 and joblib 1.6.0;
+bootstrap warns if your versions differ. Pin those versions if a checkpoint fails to load.
+
+`python scripts/bootstrap.py --verify` checks local checkpoints without downloading anything. If a local file
+differs (for example, you retrained), bootstrap keeps it as `<name>.local` instead of overwriting it.
+
+The weights were trained partly on URFD (CC BY-NC-SA 4.0), so treat them as **non-commercial, share-alike** and keep
+the dataset attribution below. If a checkpoint is missing, the app still runs and reports that branch as
+**unavailable**. Nothing is faked.
+
+### Retrain from the datasets
+
+The manifests and subject-wise splits are committed, so retraining only needs the raw videos:
+
+```bash
+# Datasets from their original sources (~1.4 GB download), then browser-playable MP4s (needs ffmpeg)
+.venv/Scripts/python scripts/bootstrap.py --datasets
+
+# Feature cache → subject-wise CV → final models → held-out evaluation
+.venv/Scripts/python scripts/extract_features.py
+.venv/Scripts/python -m ml.training.cross_validate --epochs 6 --hard-negative-weight 2
+.venv/Scripts/python -m ml.evaluation.evaluate --split test
+
+# Publish new checkpoints: update configs/checkpoints.json, then upload the files it lists
+.venv/Scripts/python scripts/package_checkpoints.py --tag models-v2
+```
+
+<details>
+<summary>Rebuilding the manifests and splits from scratch</summary>
+
+```bash
 .venv/Scripts/python scripts/fetch_caucafall.py --out data/raw/caucafall        # CAUCAFall, CC BY 4.0
 .venv/Scripts/python scripts/build_manifest.py
 .venv/Scripts/python scripts/create_splits.py --val-subjects 2 --test-subjects 2
@@ -109,20 +168,12 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 .venv/Scripts/python scripts/build_urfd_manifest.py
 # GMDCSA-24 (CC BY 4.0): Zenodo record 13354453, unzip into data/raw/gmdcsa24/extracted
 .venv/Scripts/python scripts/build_gmdcsa_manifest.py
-
-# 3. Models: feature cache → subject-wise CV → final models → held-out evaluation
-.venv/Scripts/python scripts/extract_features.py
-.venv/Scripts/python -m ml.training.cross_validate --epochs 6 --hard-negative-weight 2
-.venv/Scripts/python -m ml.evaluation.evaluate --split test
-
-# 4. Run
-.venv/Scripts/python -m uvicorn services.api.main:app --port 8000
-cd apps/web && npm install && npm run dev      # http://localhost:3000
 ```
 
-Open http://localhost:3000, pick a clip from the **Test video library** and press **Play & monitor**. Ultralytics
-downloads the YOLO pose checkpoint on first start. If the video-classifier checkpoint is missing, the app still runs
-and reports that branch as **unavailable**. Nothing is faked.
+This rewrites `data/manifests/` and `data/splits/`. Do it only to change the splits; the committed ones are what the
+reported results use.
+
+</details>
 
 ### Just want to see it? Run the static showcase
 
@@ -198,6 +249,7 @@ that one environment variable, and deploy. See [docs/deployment.md](docs/deploym
 | `cd apps/web && npx tsc --noEmit && npm run lint` | Strict TypeScript check and ESLint |
 | `cd apps/web && npm run build` | Production build of the dashboard |
 | `.venv/Scripts/python -m ml.evaluation.evaluate --split test` | Held-out evaluation, per dataset, written to `artifacts/metrics/` |
+| `.venv/Scripts/python scripts/bootstrap.py --verify` | Check local checkpoints against `configs/checkpoints.json` |
 | `.venv/Scripts/python scripts/export_showcase.py` | Re-record the static showcase after a model or config change |
 | `.venv/Scripts/python scripts/build_logo.py` | Regenerate the header logo, favicons and README wordmarks from the source mark |
 | `.venv/Scripts/python docs/article/make_figures.py .` | Regenerate the article charts from project data |
@@ -209,8 +261,9 @@ apps/web/                Next.js + TypeScript + Tailwind dashboard (live and sta
 services/api/            FastAPI: catalogue, sessions, WebSocket, settings, incidents (SQLite)
 services/inference/      Sampling, YOLO pose, skeleton encoding, branches, fusion, events, exercise guard
 ml/                      Models, training, cross-validation, calibration, evaluation
-scripts/                 Dataset fetch, manifests, splits, transcoding, feature cache, showcase export, logo
+scripts/                 Bootstrap, dataset fetch, manifests, splits, transcoding, feature cache, showcase export
 configs/guardianeye.yaml All thresholds, paths and model settings
+configs/checkpoints.json Release URLs and SHA-256 of the trained checkpoints
 data/manifests/          videos.csv and showcase.csv (raw data is never committed)
 docs/                    Architecture, datasets, evaluation, privacy and safety, deployment, article
 tests/                   Unit and API integration tests
@@ -237,10 +290,11 @@ tests/                   Unit and API integration tests
   showcase.
 - **URFD**: B. Kwolek, M. Kepski, "Human fall detection on embedded platform using depth maps and wireless
   accelerometer", *Computer Methods and Programs in Biomedicine* 117(3), 2014, CC BY-NC-SA 4.0 (non-commercial).
-  Used for training and evaluation only; not redistributed.
+  Used for training and evaluation; the videos are not redistributed.
 
 Raw datasets and model weights are not committed. The only videos in the repository are the 10 CC BY 4.0 showcase
-clips needed for static hosting.
+clips needed for static hosting. The trained weights are published separately in the `models-v1` release; because
+URFD was part of their training data, they are shared on non-commercial, share-alike terms (CC BY-NC-SA 4.0).
 
 ## Licence
 
