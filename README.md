@@ -28,8 +28,7 @@
   <a href="#features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#results">Results</a> ·
-  <a href="docs/article/building-guardianeye.md">Build story</a>
+  <a href="#results">Results</a>
 </p>
 
 <p align="center">
@@ -70,15 +69,15 @@
 
 <table>
   <tr>
-    <td width="50%"><img alt="A potential fall alert with the pose skeleton, rising detection signal and incident card" src="docs/article/images/dashboard-fall-alert.jpg"><br><sub><b>Potential fall.</b> The skeleton, the rising detection signal and an incident card with the model evidence, awaiting staff review.</sub></td>
-    <td width="50%"><img alt="A person kneeling: the detection signal moves but stays below the alert threshold" src="docs/article/images/dashboard-kneel-no-alert.jpg"><br><sub><b>Not a fall.</b> Kneeling used to raise a false alarm. Now the signal stays below the threshold.</sub></td>
+    <td width="50%"><img alt="A potential fall alert with the pose skeleton, rising detection signal and incident card" src="docs/images/dashboard-fall-alert.jpg"><br><sub><b>Potential fall.</b> The skeleton, the rising detection signal and an incident card with the model evidence, awaiting staff review.</sub></td>
+    <td width="50%"><img alt="A person kneeling: the detection signal moves but stays below the alert threshold" src="docs/images/dashboard-kneel-no-alert.jpg"><br><sub><b>Not a fall.</b> Kneeling used to raise a false alarm. Now the signal stays below the threshold.</sub></td>
   </tr>
   <tr>
     <td><img alt="The alert settings panel with the threshold slider and trade-off guidance" src="docs/assets/settings.jpg"><br><sub><b>Alert settings.</b> Choose the threshold and how long the score must hold. The panel explains the trade-off.</sub></td>
-    <td><img alt="Shoulder height over time: push-ups repeat while a fall is a single drop" src="docs/article/images/repetition-signal.png"><br><sub><b>Exercise guard.</b> Push-ups repeat and a fall happens once. Counting reversals tells them apart.</sub></td>
+    <td><img alt="Shoulder height over time: push-ups repeat while a fall is a single drop" src="docs/images/repetition-signal.png"><br><sub><b>Exercise guard.</b> Push-ups repeat and a fall happens once. Counting reversals tells them apart.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img alt="Falls caught and false alarms at each alert threshold" src="docs/article/images/threshold-tradeoff.png"><br><sub><b>The trade-off.</b> Falls caught against false alarms at each threshold, on held-out test clips.</sub></td>
+    <td colspan="2"><img alt="Falls caught and false alarms at each alert threshold" src="docs/images/threshold-tradeoff.png"><br><sub><b>The trade-off.</b> Falls caught against false alarms at each threshold, on held-out test clips.</sub></td>
   </tr>
 </table>
 
@@ -190,7 +189,7 @@ NEXT_PUBLIC_DEMO_MODE=static npx next build && npx next start      # http://loca
 ## How it works
 
 <p align="center">
-  <img alt="Architecture: video goes to a pose branch and a video branch, fusion produces a hybrid score, an event engine decides, the dashboard shows the result" src="docs/article/images/architecture.png" width="100%">
+  <img alt="Architecture: video goes to a pose branch and a video branch, fusion produces a hybrid score, an event engine decides, the dashboard shows the result" src="docs/images/architecture.png" width="100%">
 </p>
 
 | Stage | What happens | Code |
@@ -252,7 +251,6 @@ that one environment variable, and deploy. See [docs/deployment.md](docs/deploym
 | `.venv/Scripts/python scripts/bootstrap.py --verify` | Check local checkpoints against `configs/checkpoints.json` |
 | `.venv/Scripts/python scripts/export_showcase.py` | Re-record the static showcase after a model or config change |
 | `.venv/Scripts/python scripts/build_logo.py` | Regenerate the header logo, favicons and README wordmarks from the source mark |
-| `.venv/Scripts/python docs/article/make_figures.py .` | Regenerate the article charts from project data |
 
 ### Repository layout
 
@@ -277,7 +275,6 @@ tests/                   Unit and API integration tests
 - [Privacy, safety and limitations](docs/privacy-and-safety.md)
 - [Demo walkthrough](docs/demo-walkthrough.md)
 - [Deployment (static showcase on Vercel)](docs/deployment.md)
-- [Build story: teaching a camera to notice a fall](docs/article/building-guardianeye.md)
 
 ---
 
