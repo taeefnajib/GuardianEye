@@ -43,3 +43,6 @@ artifacts/alert_settings.json
 
 # Showcase clips for static hosting (10 CC BY 4.0 test clips, see docs/deployment.md)
 !apps/web/public/showcase/media/*.mp4
+
+# Article drafts (kept local; README images live in docs/images)
+docs/article/
